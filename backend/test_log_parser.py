@@ -1,12 +1,56 @@
 import json
 import re
 from datetime import datetime
+from pathlib import Path
 from pathlib import PureWindowsPath
 from typing import Any
 
 
 class LogParseError(ValueError):
     """Raised when a recognized test-log value cannot be parsed."""
+
+
+class TestReportNotFoundError(FileNotFoundError):
+    """Raised when no report matches the requested station and serial number."""
+
+
+_SUPPORTED_STATIONS = {f"ATS2_2_{number}" for number in range(1, 5)}
+
+
+def find_test_report(
+    report_root: str | Path, station: str, serial_no: str
+) -> dict[str, Any]:
+    """Find a station report by serial number and return its parsed data.
+
+    ``report_root`` is the directory containing the station directories, for
+    example ``...\\ECD18010040-B``. Report filenames may include timestamps.
+    """
+    station = station.strip()
+    serial_no = serial_no.strip()
+    if station not in _SUPPORTED_STATIONS:
+        raise ValueError(f"Unsupported station: {station!r}")
+    if not serial_no or any(char in serial_no for char in "\\/:*?\"<>|"):
+        raise ValueError("A valid serial number is required")
+
+    station_dir = Path(report_root) / station
+    if not station_dir.is_dir():
+        raise TestReportNotFoundError(f"Station report directory not found: {station_dir}")
+
+    matches = sorted(
+        path
+        for path in station_dir.glob(f"{serial_no}*.txt")
+        if path.is_file()
+    )
+    for path in matches:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        record = parse_test_log(text)
+        if record["serial_no"] == serial_no:
+            record["source_file"] = str(path)
+            return record
+
+    raise TestReportNotFoundError(
+        f"No report found for station {station!r} and serial number {serial_no!r}"
+    )
 
 
 _FIELD_ALIASES = {
@@ -189,6 +233,11 @@ def parse_test_log(text: str, relative_path: str | None = None) -> dict[str, Any
     return record
 
 # test
+
+temp_dir = r"\\cndgnfs03.deltaww.com\dgfiles\dgfactory03\HZ_testdata\TEST_DATA\MP\2026\12\ECD18010040-B"
+report = find_test_report(temp_dir, "ATS2_2_1", "A2231108273960")
+print(report["test_program"])
+print(report["tested_at"])
 
 
 # if __name__ == "__main__":

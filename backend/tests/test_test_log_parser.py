@@ -1,7 +1,12 @@
 import json
 import unittest
 
-from backend.test_log_parser import LogParseError, parse_test_log
+from backend.test_log_parser import (
+    LogParseError,
+    TestReportNotFoundError,
+    find_test_report,
+    parse_test_log,
+)
 
 
 PASS_LOG = """Testprogram : ECD18010040-B-00-FAT-06    ATS2-2-2
@@ -41,6 +46,34 @@ Step:   24
 
 
 class ParseTestLogTests(unittest.TestCase):
+    def test_finds_station_report_by_serial_and_parses_test_program(self) -> None:
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as temp_dir:
+            station_dir = Path(temp_dir) / "ATS2_2_1"
+            station_dir.mkdir()
+            (station_dir / "A2231108273960 2026-December-08 18-59.txt").write_text(
+                "Testprogram : ECD18010040-B-00-FAT-05     CD02_ATS2-2-1\n"
+                "Serial No : A2231108273960\n",
+                encoding="utf-8",
+            )
+
+            report = find_test_report(temp_dir, "ATS2_2_1", "A2231108273960")
+
+        self.assertEqual(report["test_program"], "ECD18010040-B-00-FAT-05")
+        self.assertEqual(report["serial_no"], "A2231108273960")
+        self.assertIn("A2231108273960", report["source_file"])
+
+    def test_report_search_rejects_invalid_station_and_missing_report(self) -> None:
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as temp_dir:
+            with self.assertRaisesRegex(ValueError, "Unsupported station"):
+                find_test_report(temp_dir, "ATS2_2_5", "A123")
+            with self.assertRaises(TestReportNotFoundError):
+                find_test_report(temp_dir, "ATS2_2_1", "A123")
+
     def test_parses_sample_and_folder_context(self) -> None:
         record = parse_test_log(
             PASS_LOG,
