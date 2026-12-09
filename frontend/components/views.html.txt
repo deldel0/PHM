@@ -148,13 +148,60 @@
             </section>
 
             <!-- ================================================================
-                 VIEW 4: BACKEND API SCHEMA & INTEGRATION GUIDE
+                 VIEW 4: TEST REPORT LOOKUP
+                 ================================================================ -->
+            <section id="view-reports" class="hidden flex-1 min-h-0 overflow-y-auto bg-white rounded-2xl border border-slate-200 shadow-xs">
+                <div class="p-5 border-b border-slate-200">
+                    <h2 class="text-sm font-bold text-slate-900">測試報告查找</h2>
+                    <p class="text-xs text-slate-500 mt-1">依序選擇年份、月份、機種與站別，再手動輸入序號查找</p>
+                </div>
+                <div class="p-5 space-y-4">
+                    <form id="report-search-form" class="flex flex-wrap items-end gap-3">
+                        <label class="flex flex-col gap-1 text-xs font-semibold text-slate-600">
+                            年份 (year)
+                            <select id="report-year-select" required disabled class="min-w-32 bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800">
+                                <option value="">載入年份中...</option>
+                            </select>
+                        </label>
+                        <label class="flex flex-col gap-1 text-xs font-semibold text-slate-600">
+                            月份 (month)
+                            <select id="report-month-select" required disabled class="min-w-32 bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800">
+                                <option value="">請先選擇年份</option>
+                            </select>
+                        </label>
+                        <label class="flex flex-col gap-1 text-xs font-semibold text-slate-600">
+                            機種 (model_name)
+                            <select id="report-model-select" required disabled class="min-w-52 bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800">
+                                <option value="">請先選擇月份</option>
+                            </select>
+                        </label>
+                        <label class="flex flex-col gap-1 text-xs font-semibold text-slate-600">
+                            站別 (station)
+                            <select id="report-station-select" required disabled class="min-w-52 bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800">
+                                <option value="">請先選擇機種</option>
+                            </select>
+                        </label>
+                        <label class="flex flex-col gap-1 text-xs font-semibold text-slate-600">
+                            序號 (serial_no)
+                            <input id="report-serial-input" type="text" required autocomplete="off" placeholder="輸入序號" class="min-w-52 bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800">
+                        </label>
+                        <button id="btn-search-report" type="submit" disabled class="bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 text-white px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:cursor-not-allowed">
+                            查找報告
+                        </button>
+                    </form>
+                    <p id="report-search-status" role="status" aria-live="polite" class="text-xs text-slate-500"></p>
+                    <div id="report-search-result" class="hidden"></div>
+                </div>
+            </section>
+
+            <!-- ================================================================
+                 VIEW 5: BACKEND API SCHEMA & INTEGRATION GUIDE
                  ================================================================ -->
             <section id="view-schema" class="hidden flex-1 overflow-y-auto bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
                 <div class="flex flex-wrap justify-between items-center border-b border-slate-100 pb-3 gap-3">
                     <div>
                         <h3 class="text-base font-bold text-slate-900">後臺數據介面規格 (Backend API / JSON & CSV Schema)</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">未來後臺開發完成後，只需回傳符合此格式的 JSON 即可無縫對接本前端儀表板</p>
+                        <p class="text-xs text-slate-500 mt-0.5">報告查找 API 已提供，其餘儀表板資料仍可依此格式匯入</p>
                     </div>
                     <div class="flex gap-2">
                         <button id="btn-dl-json-tpl" class="bg-slate-900 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">
@@ -209,6 +256,8 @@
                             <code class="bg-white px-1 py-0.5 rounded border">測試時間, PSU序列號, 初測工位, Fail測項, 原位重測, 插拔陪測, 特殊處置, 交叉工位, 關鍵解決動作, 真因歸屬, 備註</code></p>
                             <p><strong class="text-slate-900">3. 工位可信度自動計算邏輯：</strong><br>
                             若上傳資料未指定工位分數，前端將自動依據該工位「初測 Fail 次數」與「換工位後 Pass（誤殺）次數」動態扣分計算可信度百分比。</p>
+                            <p><strong class="text-slate-900">4. 測試報告查找：</strong><br>
+                            在專案根目錄執行 <code>python -m phm.backend.server</code> 啟動前後端；報告根目錄需是 <code>MP</code>，其下依序為年份、月份、機種與站別資料夾。預設可用環境變數 <code>PHM_REPORT_ROOT</code> 指定 <code>MP</code> 根目錄（PowerShell：<code>$env:PHM_REPORT_ROOT = 'D:\path\to\MP'</code>）。</p>
                         </div>
                     </div>
                 </div>

@@ -26,11 +26,18 @@
                     <span class="hidden md:inline truncate">3. 可信度與柏拉圖</span>
                 </button>
 
+                <button data-tab="reports" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h8m-8 4h8m-8 4h5m5 5H6a2 2 0 01-2-2V6a2 2 0 012-2h8l5 5v9a2 2 0 01-2 2z"></path>
+                    </svg>
+                    <span class="hidden md:inline truncate">4. 測試報告查找</span>
+                </button>
+
                 <button data-tab="schema" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
                     </svg>
-                    <span class="hidden md:inline truncate">4. API數據結構說明</span>
+                    <span class="hidden md:inline truncate">5. API數據結構說明</span>
                 </button>
             </div>
 

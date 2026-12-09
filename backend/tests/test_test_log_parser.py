@@ -5,6 +5,10 @@ from backend.test_log_parser import (
     LogParseError,
     TestReportNotFoundError,
     find_test_report,
+    find_test_report_by_model_and_serial,
+    find_test_report_by_model_station_and_serial,
+    list_report_models,
+    list_report_stations,
     parse_test_log,
 )
 
@@ -46,6 +50,65 @@ Step:   24
 
 
 class ParseTestLogTests(unittest.TestCase):
+    def test_lists_models_and_stations_and_finds_reports(self) -> None:
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as temp_dir:
+            model_dir = Path(temp_dir) / "ECD18010040-B"
+            (Path(temp_dir) / "NoReportsYet").mkdir()
+            older_station = model_dir / "ATS2_2_1"
+            newer_station = model_dir / "ATS2_2_2"
+            additional_station = model_dir / "I2C1_1"
+            older_station.mkdir(parents=True)
+            newer_station.mkdir()
+            additional_station.mkdir()
+            (older_station / "A2230206847956-old.txt").write_text(
+                "Testprogram: PROGRAM ATS2-2-1\n"
+                "Model Name: ECD18010040-B\n"
+                "Serial No: A2230206847956\n"
+                "Date Process: 2026/11/12 11:27:09 AM\n"
+                "Testresult: FAIL\n",
+                encoding="utf-8",
+            )
+            (newer_station / "A2230206847956-new.txt").write_text(
+                "Testprogram: PROGRAM ATS2-2-2\n"
+                "Model Name: ECD18010040-B\n"
+                "Serial No: A2230206847956\n"
+                "Date Process: 2026/11/18 02:36:26 AM\n"
+                "Testresult: PASS\n",
+                encoding="utf-8",
+            )
+            (additional_station / "C2230206847956-report.txt").write_text(
+                "Model Name: ECD18010040-B\n"
+                "Serial No: C2230206847956\n"
+                "Testresult: PASS\n",
+                encoding="utf-8",
+            )
+
+            self.assertEqual(
+                list_report_models(temp_dir), ["ECD18010040-B", "NoReportsYet"]
+            )
+            self.assertEqual(
+                list_report_stations(temp_dir, "ECD18010040-B"),
+                ["ATS2_2_1", "ATS2_2_2", "I2C1_1"],
+            )
+            station_report = find_test_report_by_model_station_and_serial(
+                temp_dir, "ECD18010040-B", "ATS2_2_1", "A2230206847956"
+            )
+            additional_station_report = find_test_report_by_model_station_and_serial(
+                temp_dir, "ECD18010040-B", "I2C1_1", "C2230206847956"
+            )
+            report = find_test_report_by_model_and_serial(
+                temp_dir, "ECD18010040-B", "A2230206847956"
+            )
+
+        self.assertEqual(station_report["result"], "FAIL")
+        self.assertEqual(station_report["station_folder"], "ATS2_2_1")
+        self.assertEqual(additional_station_report["station_folder"], "I2C1_1")
+        self.assertEqual(report["result"], "PASS")
+        self.assertEqual(report["station_folder"], "ATS2_2_2")
+
     def test_finds_station_report_by_serial_and_parses_test_program(self) -> None:
         from pathlib import Path
         from tempfile import TemporaryDirectory
@@ -63,6 +126,9 @@ class ParseTestLogTests(unittest.TestCase):
 
         self.assertEqual(report["test_program"], "ECD18010040-B-00-FAT-05")
         self.assertEqual(report["serial_no"], "A2231108273960")
+        self.assertEqual(report["line"], "CD02")
+        self.assertEqual(report["station_group"], "ATS2-2")
+        self.assertEqual(report["station"], "ATS2-2-1")
         self.assertIn("A2231108273960", report["source_file"])
 
     def test_report_search_rejects_invalid_station_and_missing_report(self) -> None:

@@ -268,6 +268,7 @@
                 initializeBrandLogo();
                 startLiveClock();
                 initEventListeners();
+                ReportSearchController.init();
                 DataParserService.loadDataset(MockInitialData);
                 TimelineRenderer.renderAll();
             } catch (error) {

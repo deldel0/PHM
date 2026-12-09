@@ -1,4 +1,4 @@
-import json
+import os
 import re
 from datetime import datetime
 from pathlib import Path
@@ -15,6 +15,115 @@ class TestReportNotFoundError(FileNotFoundError):
 
 
 _SUPPORTED_STATIONS = {f"ATS2_2_{number}" for number in range(1, 5)}
+
+
+def _validate_model_name(model_name: str) -> str:
+    return _validate_directory_name(model_name, "model name")
+
+
+def _validate_station_name(station: str) -> str:
+    return _validate_directory_name(station, "station")
+
+
+def _validate_directory_name(value: str, label: str) -> str:
+    value = value.strip()
+    if not value or value in {".", ".."} or any(
+        char in value for char in "\\/:*?\"<>|"
+    ):
+        raise ValueError(f"A valid {label} is required")
+    return value
+
+
+def _station_directories(model_dir: Path) -> list[Path]:
+    if not model_dir.is_dir():
+        return []
+    with os.scandir(model_dir) as entries:
+        return sorted(
+            Path(model_dir) / entry.name
+            for entry in entries
+            if entry.is_dir(follow_symlinks=False)
+        )
+
+
+def list_report_models(report_root: str | Path) -> list[str]:
+    """List the model directories directly under the report root."""
+    root = Path(report_root)
+    if not root.is_dir():
+        raise FileNotFoundError(f"Report directory not found: {root}")
+
+    with os.scandir(root) as entries:
+        return sorted(
+            entry.name
+            for entry in entries
+            if entry.is_dir(follow_symlinks=False)
+        )
+
+
+def list_report_stations(report_root: str | Path, model_name: str) -> list[str]:
+    """List station directories containing reports for the selected model."""
+    model_name = _validate_model_name(model_name)
+    model_dir = Path(report_root) / model_name
+    if not model_dir.is_dir():
+        raise TestReportNotFoundError(f"Model report directory not found: {model_dir}")
+    return [station_dir.name for station_dir in _station_directories(model_dir)]
+
+
+def find_test_report_by_model_station_and_serial(
+    report_root: str | Path, model_name: str, station: str, serial_no: str
+) -> dict[str, Any]:
+    """Find the newest report matching a model, station directory, and serial."""
+    model_name = _validate_model_name(model_name)
+    station = _validate_station_name(station)
+    serial_no = serial_no.strip()
+    if not serial_no or any(char in serial_no for char in "\\/:*?\"<>|"):
+        raise ValueError("A valid serial number is required")
+
+    station_dir = Path(report_root) / model_name / station
+    if not station_dir.is_dir():
+        raise TestReportNotFoundError(
+            f"Station report directory not found: {station_dir}"
+        )
+
+    matches = []
+    for path in sorted(station_dir.glob(f"{serial_no}*.txt")):
+        if not path.is_file():
+            continue
+        record = parse_test_log(path.read_text(encoding="utf-8", errors="replace"))
+        if record["model_name"] != model_name or record["serial_no"] != serial_no:
+            continue
+        record["station"] = record["station"] or station
+        record["station_folder"] = station
+        record["source_file"] = str(path)
+        matches.append(record)
+
+    if not matches:
+        raise TestReportNotFoundError(
+            f"No report found for model {model_name!r}, station {station!r}, "
+            f"and serial number {serial_no!r}"
+        )
+    return max(matches, key=lambda record: record.get("tested_at") or "")
+
+
+def find_test_report_by_model_and_serial(
+    report_root: str | Path, model_name: str, serial_no: str
+) -> dict[str, Any]:
+    """Find the newest matching report across the model's station directories."""
+    model_name = _validate_model_name(model_name)
+    matches = []
+    for station in list_report_stations(report_root, model_name):
+        try:
+            record = find_test_report_by_model_station_and_serial(
+                report_root, model_name, station, serial_no
+            )
+        except TestReportNotFoundError:
+            continue
+        matches.append(record)
+
+    if not matches:
+        raise TestReportNotFoundError(
+            f"No report found for model {model_name!r} and serial number {serial_no!r}"
+        )
+    return max(matches, key=lambda record: record.get("tested_at") or "")
 
 
 def find_test_report(
@@ -89,28 +198,36 @@ def _parse_datetime(value: str, label: str) -> str:
     raise LogParseError(f"Invalid {label}: {value!r}")
 
 
-def _parse_testprogram(value: str) -> tuple[str, str | None, str | None]:
-    """Split "PROGRAM  ATS2-2-4" into program, station group, and station.
+def _parse_testprogram(
+    value: str,
+) -> tuple[str, str | None, str | None, str | None]:
+    """Split program, optional line, station group, and station from Testprogram.
 
-    The trailing token is a station such as "ATS2-2-4"; its group is every
-    segment but the last ("ATS2-2"). A two-segment token is a group only.
+    A trailing token such as "CD02_ATS2-2-4" includes the line; the station
+    group is every station segment but the last ("ATS2-2").
     """
     tokens = value.split()
     if not tokens:
-        return "", None, None
+        return "", None, None, None
 
     program = tokens[0]
     if len(tokens) < 2:
-        return program, None, None
+        return program, None, None, None
 
     station = tokens[1]
+    line = None
+    line_station = re.match(r"^(?P<line>[A-Z]{2}\d{2})_(?P<station>.+)$", station)
+    if line_station:
+        line = line_station.group("line")
+        station = line_station.group("station")
+
     segments = re.split(r"[-_]", station)
     if len(segments) >= 3:
         station_group = "-".join(segments[:-1])
-        return program, station_group, station
+        return program, line, station_group, station
     if len(segments) == 2:
-        return program, station, None
-    return program, None, None
+        return program, line, station, None
+    return program, line, None, None
 
 
 def _strip_sequence_tail(text: str) -> str:
@@ -212,8 +329,9 @@ def parse_test_log(text: str, relative_path: str | None = None) -> dict[str, Any
         if value is None or value == "":
             continue
         if parser == "testprogram":
-            program, station_group, station = _parse_testprogram(value)
+            program, line, station_group, station = _parse_testprogram(value)
             record["test_program"] = program or None
+            record["line"] = line
             record["station_group"] = station_group
             record["station"] = station
         elif parser == "datetime":
@@ -225,20 +343,12 @@ def parse_test_log(text: str, relative_path: str | None = None) -> dict[str, Any
 
     if relative_path is not None:
         context = parse_folder_context(relative_path)
-        record["line"] = context["line"]
+        record["line"] = record["line"] or context["line"]
         record["station_group"] = record["station_group"] or context["station_group"]
         record["station"] = record["station"] or context["station"]
         record["source_file"] = relative_path
 
     return record
-
-# test
-
-temp_dir = r"\\cndgnfs03.deltaww.com\dgfiles\dgfactory03\HZ_testdata\TEST_DATA\MP\2026\12\ECD18010040-B"
-report = find_test_report(temp_dir, "ATS2_2_1", "A2231108273960")
-print(report["test_program"])
-print(report["tested_at"])
-
 
 # if __name__ == "__main__":
 #     with open(

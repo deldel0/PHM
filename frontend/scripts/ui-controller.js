@@ -4,7 +4,7 @@
         const UIController = {
             switchTab(tabName) {
                 AppConfig.activeTab = tabName;
-                ['timeline', 'log', 'analytics', 'schema'].forEach(t => {
+                ['timeline', 'log', 'analytics', 'reports', 'schema'].forEach(t => {
                     const viewEl = document.getElementById(`view-${t}`);
                     const navBtn = document.querySelector(`.nav-btn[data-tab="${t}"]`);
                     if (t === tabName) {
