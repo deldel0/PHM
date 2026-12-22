@@ -68,10 +68,10 @@ def list_report_stations(report_root: str | Path, model_name: str) -> list[str]:
     return [station_dir.name for station_dir in _station_directories(model_dir)]
 
 
-def find_test_report_by_model_station_and_serial(
+def find_test_reports_by_model_station_and_serial(
     report_root: str | Path, model_name: str, station: str, serial_no: str
-) -> dict[str, Any]:
-    """Find the newest report matching a model, station directory, and serial."""
+) -> list[dict[str, Any]]:
+    """Find all reports matching a model, station directory, and serial."""
     model_name = _validate_model_name(model_name)
     station = _validate_station_name(station)
     serial_no = serial_no.strip()
@@ -101,7 +101,22 @@ def find_test_report_by_model_station_and_serial(
             f"No report found for model {model_name!r}, station {station!r}, "
             f"and serial number {serial_no!r}"
         )
-    return max(matches, key=lambda record: record.get("tested_at") or "")
+    return sorted(
+        matches,
+        key=lambda record: (
+            record.get("tested_at") or "",
+            record.get("source_file") or "",
+        ),
+    )
+
+
+def find_test_report_by_model_station_and_serial(
+    report_root: str | Path, model_name: str, station: str, serial_no: str
+) -> dict[str, Any]:
+    """Find the newest report matching a model, station directory, and serial."""
+    return find_test_reports_by_model_station_and_serial(
+        report_root, model_name, station, serial_no
+    )[-1]
 
 
 def find_test_report_by_model_and_serial(

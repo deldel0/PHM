@@ -9,7 +9,7 @@ if __package__:
     from .test_log_parser import (
         LogParseError,
         TestReportNotFoundError,
-        find_test_report_by_model_station_and_serial,
+        find_test_reports_by_model_station_and_serial,
         list_report_models,
         list_report_stations,
     )
@@ -17,7 +17,7 @@ else:
     from test_log_parser import (
         LogParseError,
         TestReportNotFoundError,
-        find_test_report_by_model_station_and_serial,
+        find_test_reports_by_model_station_and_serial,
         list_report_models,
         list_report_stations,
     )
@@ -84,6 +84,24 @@ class PHMRequestHandler(SimpleHTTPRequestHandler):
             )
         return month_dir
 
+    def _report_type(self, query: dict[str, list[str]]) -> str:
+        report_type = query.get("report_type", ["normal"])[0].strip() or "normal"
+        if report_type not in {"normal", "failed_data"}:
+            raise ValueError(f"Unsupported report type: {report_type!r}")
+        return report_type
+
+    def _data_directory(self, query: dict[str, list[str]]) -> Path:
+        month_dir = self._period_directory(query)
+        report_type = self._report_type(query)
+        if report_type == "normal":
+            return month_dir
+        failed_data_dir = month_dir / "failed data"
+        if not failed_data_dir.is_dir():
+            raise TestReportNotFoundError(
+                f"Failed Data directory not found: {failed_data_dir}"
+            )
+        return failed_data_dir
+
     def do_GET(self) -> None:
         parsed_url = urlsplit(self.path)
         query = parse_qs(parsed_url.query, keep_blank_values=True)
@@ -107,24 +125,68 @@ class PHMRequestHandler(SimpleHTTPRequestHandler):
                 self._send_json(200, {"months": months})
                 return
             if parsed_url.path == "/api/reports/models":
-                report_root = self._period_directory(query)
-                self._send_json(200, {"models": list_report_models(report_root)})
+                report_type = self._report_type(query)
+                report_root = self._data_directory(query)
+                models = list_report_models(report_root)
+                if report_type == "normal":
+                    models = [name for name in models if name.casefold() != "failed data"]
+                self._send_json(200, {"models": models})
                 return
             if parsed_url.path == "/api/reports/stations":
-                report_root = self._period_directory(query)
+                report_root = self._data_directory(query)
                 model_name = self._query_value(query, "model_name")
                 stations = list_report_stations(report_root, model_name)
                 self._send_json(200, {"stations": stations})
                 return
             if parsed_url.path == "/api/reports/search":
-                report_root = self._period_directory(query)
+                report_root = self._data_directory(query)
                 model_name = self._query_value(query, "model_name")
                 station = self._query_value(query, "station")
                 serial_no = self._query_value(query, "serial_no")
-                report = find_test_report_by_model_station_and_serial(
+                reports = find_test_reports_by_model_station_and_serial(
                     report_root, model_name, station, serial_no
                 )
-                self._send_json(200, {"report": report})
+                self._send_json(200, {"reports": reports})
+                return
+            if parsed_url.path == "/api/reports/sequence-duration":
+                report_root = self._data_directory(query)
+                model_name = self._query_value(query, "model_name")
+                station = self._query_value(query, "station")
+                serial_no = self._query_value(query, "serial_no")
+                sequence_value = self._query_value(query, "sequence")
+                if not re.fullmatch(r"[1-9]", sequence_value):
+                    raise ValueError("sequence must be between 1 and 9")
+                sequence = int(sequence_value)
+                reports = find_test_reports_by_model_station_and_serial(
+                    report_root, model_name, station, serial_no
+                )
+                results = []
+                for report in reports:
+                    sequence_data = parse_test_sequence_duration(
+                        Path(report["source_file"]).read_text(
+                            encoding="utf-8", errors="replace"
+                        ),
+                        sequence,
+                    )
+                    results.append(
+                        {
+                            "tested_at": report["tested_at"],
+                            "source_file": report["source_file"],
+                            "sequence": sequence,
+                            "found": sequence_data is not None,
+                            "description": (
+                                sequence_data["description"]
+                                if sequence_data is not None
+                                else None
+                            ),
+                            "duration": (
+                                sequence_data["duration"]
+                                if sequence_data is not None
+                                else None
+                            ),
+                        }
+                    )
+                self._send_json(200, {"results": results})
                 return
         except TestReportNotFoundError as error:
             self._send_json(404, {"error": str(error)})
@@ -145,7 +207,7 @@ class PHMRequestHandler(SimpleHTTPRequestHandler):
 
 def main() -> None:
     host = os.environ.get("PHM_HOST", "127.0.0.1")
-    port = int(os.environ.get("PHM_PORT", "8000"))
+    port = int(os.environ.get("PHM_PORT", "5678"))
     server = ThreadingHTTPServer((host, port), PHMRequestHandler)
     print(f"PHM dashboard: http://{host}:{port}")
     print(f"Report root: {os.environ.get('PHM_REPORT_ROOT', DEFAULT_REPORT_ROOT)}")

@@ -1,0 +1,826 @@
+{
+  "1": {
+    "seq_num": 1,
+    "ti": "HDC_RS232 On/Off(off)",
+    "occurrence": 1,
+    "prev_ti": null,
+    "next_ti": "HDC_RS232 On/Off(on)",
+    "status": "active"
+  },
+  "2": {
+    "seq_num": 2,
+    "ti": "HDC_RS232 On/Off(on)",
+    "occurrence": 1,
+    "prev_ti": "HDC_RS232 On/Off(off)",
+    "next_ti": "DES UUT Communication(6.1 Set I2C Pullup Voltage 3.3V@I2C Interface)",
+    "status": "active"
+  },
+  "3": {
+    "seq_num": 3,
+    "ti": "DES UUT Communication(6.1 Set I2C Pullup Voltage 3.3V@I2C Interface)",
+    "occurrence": 1,
+    "prev_ti": "HDC_RS232 On/Off(on)",
+    "next_ti": "DES UUT Communication(6.1 Set I2C speed to 400kHz@I2C Interface)",
+    "status": "active"
+  },
+  "4": {
+    "seq_num": 4,
+    "ti": "DES UUT Communication(6.1 Set I2C speed to 400kHz@I2C Interface)",
+    "occurrence": 1,
+    "prev_ti": "DES UUT Communication(6.1 Set I2C Pullup Voltage 3.3V@I2C Interface)",
+    "next_ti": "HDC PA&PM Preset new(Set PM 1000:1)",
+    "status": "active"
+  },
+  "5": {
+    "seq_num": 5,
+    "ti": "HDC PA&PM Preset new(Set PM 1000:1)",
+    "occurrence": 1,
+    "prev_ti": "DES UUT Communication(6.1 Set I2C speed to 400kHz@I2C Interface)",
+    "next_ti": "HDC I2C Relay Reset PR4(Reset All I2C relay)",
+    "status": "active"
+  },
+  "6": {
+    "seq_num": 6,
+    "ti": "HDC I2C Relay Reset PR4(Reset All I2C relay)",
+    "occurrence": 1,
+    "prev_ti": "HDC PA&PM Preset new(Set PM 1000:1)",
+    "next_ti": "DES 6011 VDC&MUX reset(C6011 reset)",
+    "status": "active"
+  },
+  "7": {
+    "seq_num": 7,
+    "ti": "DES 6011 VDC&MUX reset(C6011 reset)",
+    "occurrence": 1,
+    "prev_ti": "HDC I2C Relay Reset PR4(Reset All I2C relay)",
+    "next_ti": "C61512 Setup UUT(Set AC Coupling)",
+    "status": "active"
+  },
+  "8": {
+    "seq_num": 8,
+    "ti": "C61512 Setup UUT(Set AC Coupling)",
+    "occurrence": 1,
+    "prev_ti": "DES 6011 VDC&MUX reset(C6011 reset)",
+    "next_ti": "Delay (ms)(=============== Cold plug in/out test ==================)",
+    "status": "active"
+  },
+  "9": {
+    "seq_num": 9,
+    "ti": "Delay (ms)(=============== Cold plug in/out test ==================)",
+    "occurrence": 1,
+    "prev_ti": "C61512 Setup UUT(Set AC Coupling)",
+    "next_ti": "DES DMM Measurement(5.3 Check Present before UUT1 insert)",
+    "status": "active"
+  },
+  "10": {
+    "seq_num": 10,
+    "ti": "DES DMM Measurement(5.3 Check Present before UUT1 insert)",
+    "occurrence": 1,
+    "prev_ti": "Delay (ms)(=============== Cold plug in/out test ==================)",
+    "next_ti": "HDC Relay setting with I2C Relay for PR4(Insert UUT2&Set UUT2 PSON  low)",
+    "status": "active"
+  },
+  "11": {
+    "seq_num": 11,
+    "ti": "HDC Relay setting with I2C Relay for PR4(Insert UUT2&Set UUT2 PSON  low)",
+    "occurrence": 1,
+    "prev_ti": "DES DMM Measurement(5.3 Check Present before UUT1 insert)",
+    "next_ti": "Static Test.(Set 240Vac 100%Ld)",
+    "status": "active"
+  },
+  "12": {
+    "seq_num": 12,
+    "ti": "Static Test.(Set 240Vac 100%Ld)",
+    "occurrence": 1,
+    "prev_ti": "HDC Relay setting with I2C Relay for PR4(Insert UUT2&Set UUT2 PSON  low)",
+    "next_ti": "DES DMM Measurement(Check UUT2 V1 on)",
+    "status": "active"
+  },
+  "13": {
+    "seq_num": 13,
+    "ti": "DES DMM Measurement(Check UUT2 V1 on)",
+    "occurrence": 1,
+    "prev_ti": "Static Test.(Set 240Vac 100%Ld)",
+    "next_ti": "HDC DSO Setup with I2C Relay(DSO setup for UUT1 cold plug in(V1&present))",
+    "status": "active"
+  },
+  "14": {
+    "seq_num": 14,
+    "ti": "HDC DSO Setup with I2C Relay(DSO setup for UUT1 cold plug in(V1&present))",
+    "occurrence": 1,
+    "prev_ti": "DES DMM Measurement(Check UUT2 V1 on)",
+    "next_ti": "Delay (ms)(Delay 1s)",
+    "status": "active"
+  },
+  "15": {
+    "seq_num": 15,
+    "ti": "Delay (ms)(Delay 1s)",
+    "occurrence": 1,
+    "prev_ti": "HDC DSO Setup with I2C Relay(DSO setup for UUT1 cold plug in(V1&present))",
+    "next_ti": "HDC Relay setting with I2C Relay for PR4(Insert UUT1)",
+    "status": "active"
+  },
+  "16": {
+    "seq_num": 16,
+    "ti": "HDC Relay setting with I2C Relay for PR4(Insert UUT1)",
+    "occurrence": 1,
+    "prev_ti": "Delay (ms)(Delay 1s)",
+    "next_ti": "DES DMM Measurement(5.3 Check Present after UUT1 insert)",
+    "status": "active"
+  },
+  "17": {
+    "seq_num": 17,
+    "ti": "DES DMM Measurement(5.3 Check Present after UUT1 insert)",
+    "occurrence": 1,
+    "prev_ti": "HDC Relay setting with I2C Relay for PR4(Insert UUT1)",
+    "next_ti": "DES DSO single Measurement(2.11 Check V1 Undershoot@UUT1 Cold Swap Requirement)",
+    "status": "active"
+  },
+  "18": {
+    "seq_num": 18,
+    "ti": "DES DSO single Measurement(2.11 Check V1 Undershoot@UUT1 Cold Swap Requirement)",
+    "occurrence": 1,
+    "prev_ti": "DES DMM Measurement(5.3 Check Present after UUT1 insert)",
+    "next_ti": "Static Test.(AC off)",
+    "status": "active"
+  },
+  "19": {
+    "seq_num": 19,
+    "ti": "Static Test.(AC off)",
+    "occurrence": 1,
+    "prev_ti": "DES DSO single Measurement(2.11 Check V1 Undershoot@UUT1 Cold Swap Requirement)",
+    "next_ti": "HDC Relay setting with I2C Relay for PR4(Remove UUT2)",
+    "status": "active"
+  },
+  "20": {
+    "seq_num": 20,
+    "ti": "HDC Relay setting with I2C Relay for PR4(Remove UUT2)",
+    "occurrence": 1,
+    "prev_ti": "Static Test.(AC off)",
+    "next_ti": "Static Test.(AC off)",
+    "status": "active"
+  },
+  "21": {
+    "seq_num": 21,
+    "ti": "Static Test.(AC off)",
+    "occurrence": 2,
+    "prev_ti": "HDC Relay setting with I2C Relay for PR4(Remove UUT2)",
+    "next_ti": "Delay (ms)(=============== Timing Test==================)",
+    "status": "active"
+  },
+  "22": {
+    "seq_num": 22,
+    "ti": "Delay (ms)(=============== Timing Test==================)",
+    "occurrence": 1,
+    "prev_ti": "Static Test.(AC off)",
+    "next_ti": "HDC Relay setting with I2C Relay for PR4(Cap Load On)",
+    "status": "active"
+  },
+  "23": {
+    "seq_num": 23,
+    "ti": "HDC Relay setting with I2C Relay for PR4(Cap Load On)",
+    "occurrence": 1,
+    "prev_ti": "Delay (ms)(=============== Timing Test==================)",
+    "next_ti": "DES Turn On & Sequence DSO(2.7/4.1/4.8/4.9/4.10 Turn ON delay&Tpwok_on&Tinok_on@231Vac 100% Ld with Cap Ld(L-L 415Vac))",
+    "status": "active"
+  },
+  "24": {
+    "seq_num": 24,
+    "ti": "DES Turn On & Sequence DSO(2.7/4.1/4.8/4.9/4.10 Turn ON delay&Tpwok_on&Tinok_on@231Vac 100% Ld with Cap Ld(L-L 415Vac))",
+    "occurrence": 1,
+    "prev_ti": "HDC Relay setting with I2C Relay for PR4(Cap Load On)",
+    "next_ti": "DES Turn On & Sequence DSO(2.7/2.8/4.1/4.8/4.9/4.10 Turn ON delay&Tpwok_on&Tinok_on&Tvsb_vout_delay@305Vac min Ld with Cap",
+    "status": "active"
+  },
+  "25": {
+    "seq_num": 25,
+    "ti": "DES Turn On & Sequence DSO(2.7/2.8/4.1/4.8/4.9/4.10 Turn ON delay&Tpwok_on&Tinok_on&Tvsb_vout_delay@305Vac min Ld with Cap",
+    "occurrence": 1,
+    "prev_ti": "DES Turn On & Sequence DSO(2.7/4.1/4.8/4.9/4.10 Turn ON delay&Tpwok_on&Tinok_on@231Vac 100% Ld with Cap Ld(L-L 415Vac))",
+    "next_ti": "Static Test.(AC off)",
+    "status": "active"
+  },
+  "26": {
+    "seq_num": 26,
+    "ti": "Static Test.(AC off)",
+    "occurrence": 3,
+    "prev_ti": "DES Turn On & Sequence DSO(2.7/2.8/4.1/4.8/4.9/4.10 Turn ON delay&Tpwok_on&Tinok_on&Tvsb_vout_delay@305Vac min Ld with Cap",
+    "next_ti": "HDC Relay setting with I2C Relay for PR4(Cap Load Off&Sync_start short to GND)",
+    "status": "active"
+  },
+  "27": {
+    "seq_num": 27,
+    "ti": "HDC Relay setting with I2C Relay for PR4(Cap Load Off&Sync_start short to GND)",
+    "occurrence": 1,
+    "prev_ti": "Static Test.(AC off)",
+    "next_ti": "DES Turn On & Sequence DSO(2.7/4.1/4.8/4.9/4.10 Turn ON delay@231Vac 100% Ld without Cap Ld Sync_start short to GND)",
+    "status": "active"
+  },
+  "28": {
+    "seq_num": 28,
+    "ti": "DES Turn On & Sequence DSO(2.7/4.1/4.8/4.9/4.10 Turn ON delay@231Vac 100% Ld without Cap Ld Sync_start short to GND)",
+    "occurrence": 1,
+    "prev_ti": "HDC Relay setting with I2C Relay for PR4(Cap Load Off&Sync_start short to GND)",
+    "next_ti": "HDC Relay setting with I2C Relay for PR4(Set Cap Load On)",
+    "status": "active"
+  },
+  "29": {
+    "seq_num": 29,
+    "ti": "HDC Relay setting with I2C Relay for PR4(Set Cap Load On)",
+    "occurrence": 1,
+    "prev_ti": "DES Turn On & Sequence DSO(2.7/4.1/4.8/4.9/4.10 Turn ON delay@231Vac 100% Ld without Cap Ld Sync_start short to GND)",
+    "next_ti": "DES Turn On & Sequence DSO(2.7/4.2  Rise time@231Vac 100%Ld with cap load(L-L 415Vac))",
+    "status": "active"
+  },
+  "30": {
+    "seq_num": 30,
+    "ti": "DES Turn On & Sequence DSO(2.7/4.2  Rise time@231Vac 100%Ld with cap load(L-L 415Vac))",
+    "occurrence": 1,
+    "prev_ti": "HDC Relay setting with I2C Relay for PR4(Set Cap Load On)",
+    "next_ti": "DES UUT Communication(Clear Fault)",
+    "status": "active"
+  },
+  "31": {
+    "seq_num": 31,
+    "ti": "DES UUT Communication(Clear Fault)",
+    "occurrence": 1,
+    "prev_ti": "DES Turn On & Sequence DSO(2.7/4.2  Rise time@231Vac 100%Ld with cap load(L-L 415Vac))",
+    "next_ti": "HDC Relay setting with I2C Relay for PR4(Set PSKill High)",
+    "status": "active"
+  },
+  "32": {
+    "seq_num": 32,
+    "ti": "HDC Relay setting with I2C Relay for PR4(Set PSKill High)",
+    "occurrence": 1,
+    "prev_ti": "DES UUT Communication(Clear Fault)",
+    "next_ti": "Static Test.(5.6/5.1/5.2/5.4 Check output@PSK High)",
+    "status": "active"
+  },
+  "33": {
+    "seq_num": 33,
+    "ti": "Static Test.(5.6/5.1/5.2/5.4 Check output@PSK High)",
+    "occurrence": 1,
+    "prev_ti": "HDC Relay setting with I2C Relay for PR4(Set PSKill High)",
+    "next_ti": "DES DMM Measurement(5.3 Check Sync_Start@PSK High)",
+    "status": "active"
+  },
+  "34": {
+    "seq_num": 34,
+    "ti": "DES DMM Measurement(5.3 Check Sync_Start@PSK High)",
+    "occurrence": 1,
+    "prev_ti": "Static Test.(5.6/5.1/5.2/5.4 Check output@PSK High)",
+    "next_ti": "HDC Relay setting with I2C Relay for PR4(Set PSKill Low)",
+    "status": "active"
+  },
+  "35": {
+    "seq_num": 35,
+    "ti": "HDC Relay setting with I2C Relay for PR4(Set PSKill Low)",
+    "occurrence": 1,
+    "prev_ti": "DES DMM Measurement(5.3 Check Sync_Start@PSK High)",
+    "next_ti": "Static Test.(5.6/5.1/5.2/5.4  Check output@PSK Low)",
+    "status": "active"
+  },
+  "36": {
+    "seq_num": 36,
+    "ti": "Static Test.(5.6/5.1/5.2/5.4  Check output@PSK Low)",
+    "occurrence": 1,
+    "prev_ti": "HDC Relay setting with I2C Relay for PR4(Set PSKill Low)",
+    "next_ti": "HDC Relay setting with I2C Relay for PR4(Cap Load Off)",
+    "status": "active"
+  },
+  "37": {
+    "seq_num": 37,
+    "ti": "HDC Relay setting with I2C Relay for PR4(Cap Load Off)",
+    "occurrence": 1,
+    "prev_ti": "Static Test.(5.6/5.1/5.2/5.4  Check output@PSK Low)",
+    "next_ti": "DES Hold Up & Sequence DSO_61512_3Phases(4.3/4.11/4.12/4.13 Holdup time@231V 100% Ld)",
+    "status": "active"
+  },
+  "38": {
+    "seq_num": 38,
+    "ti": "DES Hold Up & Sequence DSO_61512_3Phases(4.3/4.11/4.12/4.13 Holdup time@231V 100% Ld)",
+    "occurrence": 1,
+    "prev_ti": "HDC Relay setting with I2C Relay for PR4(Cap Load Off)",
+    "next_ti": "Overshoot Voltage Test_2(2.9 Turn-on Overshoot V1 no Load)",
+    "status": "active"
+  },
+  "39": {
+    "seq_num": 39,
+    "ti": "Overshoot Voltage Test_2(2.9 Turn-on Overshoot V1 no Load)",
+    "occurrence": 1,
+    "prev_ti": "DES Hold Up & Sequence DSO_61512_3Phases(4.3/4.11/4.12/4.13 Holdup time@231V 100% Ld)",
+    "next_ti": "Static Test.(Set 240Vac 10% Ld)",
+    "status": "active"
+  },
+  "40": {
+    "seq_num": 40,
+    "ti": "Static Test.(Set 240Vac 10% Ld)",
+    "occurrence": 1,
+    "prev_ti": "Overshoot Voltage Test_2(2.9 Turn-on Overshoot V1 no Load)",
+    "next_ti": "DES UUT Communication(Clear Fault)",
+    "status": "active"
+  },
+  "41": {
+    "seq_num": 41,
+    "ti": "DES UUT Communication(Clear Fault)",
+    "occurrence": 2,
+    "prev_ti": "Static Test.(Set 240Vac 10% Ld)",
+    "next_ti": "DES UUT Communication(Unlock Adjustment)",
+    "status": "active"
+  },
+  "42": {
+    "seq_num": 42,
+    "ti": "DES UUT Communication(Unlock Adjustment)",
+    "occurrence": 1,
+    "prev_ti": "DES UUT Communication(Clear Fault)",
+    "next_ti": "HDC OVP Test with I2C(3.2 V1 OVP Test@240Vac 10%Ld(L-L 415Vac))",
+    "status": "active"
+  },
+  "43": {
+    "seq_num": 43,
+    "ti": "HDC OVP Test with I2C(3.2 V1 OVP Test@240Vac 10%Ld(L-L 415Vac))",
+    "occurrence": 1,
+    "prev_ti": "DES UUT Communication(Unlock Adjustment)",
+    "next_ti": "DES UUT Communication(lock Adjustment)",
+    "status": "active"
+  },
+  "44": {
+    "seq_num": 44,
+    "ti": "DES UUT Communication(lock Adjustment)",
+    "occurrence": 1,
+    "prev_ti": "HDC OVP Test with I2C(3.2 V1 OVP Test@240Vac 10%Ld(L-L 415Vac))",
+    "next_ti": "DES UUT Communication(6.5 READ STATUS_Word 0x79 P0@V1 OVP)",
+    "status": "active"
+  },
+  "45": {
+    "seq_num": 45,
+    "ti": "DES UUT Communication(6.5 READ STATUS_Word 0x79 P0@V1 OVP)",
+    "occurrence": 1,
+    "prev_ti": "DES UUT Communication(lock Adjustment)",
+    "next_ti": "DES UUT Communication(6.5 READ STATUS_VOUT 0x7A P0@V1 OVP)",
+    "status": "active"
+  },
+  "46": {
+    "seq_num": 46,
+    "ti": "DES UUT Communication(6.5 READ STATUS_VOUT 0x7A P0@V1 OVP)",
+    "occurrence": 1,
+    "prev_ti": "DES UUT Communication(6.5 READ STATUS_Word 0x79 P0@V1 OVP)",
+    "next_ti": "Static Test.(3.2/5.1/5.2/5.4 Check output@V1 OVP)",
+    "status": "active"
+  },
+  "47": {
+    "seq_num": 47,
+    "ti": "Static Test.(3.2/5.1/5.2/5.4 Check output@V1 OVP)",
+    "occurrence": 1,
+    "prev_ti": "DES UUT Communication(6.5 READ STATUS_VOUT 0x7A P0@V1 OVP)",
+    "next_ti": "DES DMM Measurement(5.3 Check Sync_Start@V1 OVP)",
+    "status": "active"
+  },
+  "48": {
+    "seq_num": 48,
+    "ti": "DES DMM Measurement(5.3 Check Sync_Start@V1 OVP)",
+    "occurrence": 1,
+    "prev_ti": "Static Test.(3.2/5.1/5.2/5.4 Check output@V1 OVP)",
+    "next_ti": "HDC Relay setting with I2C Relay for PR4(7.23 Set fault reset Reset@V1 OVP)",
+    "status": "active"
+  },
+  "49": {
+    "seq_num": 49,
+    "ti": "HDC Relay setting with I2C Relay for PR4(7.23 Set fault reset Reset@V1 OVP)",
+    "occurrence": 1,
+    "prev_ti": "DES DMM Measurement(5.3 Check Sync_Start@V1 OVP)",
+    "next_ti": "Static Test.(3.2/5.1/5.2/5.4 Check output@V1 OVP Recover)",
+    "status": "active"
+  },
+  "50": {
+    "seq_num": 50,
+    "ti": "Static Test.(3.2/5.1/5.2/5.4 Check output@V1 OVP Recover)",
+    "occurrence": 1,
+    "prev_ti": "HDC Relay setting with I2C Relay for PR4(7.23 Set fault reset Reset@V1 OVP)",
+    "next_ti": "DES DMM Measurement(5.3 Check Sync_Start@V1 OVP after  fault reset)",
+    "status": "active"
+  },
+  "51": {
+    "seq_num": 51,
+    "ti": "DES DMM Measurement(5.3 Check Sync_Start@V1 OVP after  fault reset)",
+    "occurrence": 1,
+    "prev_ti": "Static Test.(3.2/5.1/5.2/5.4 Check output@V1 OVP Recover)",
+    "next_ti": "DES UUT Communication(Clear Fault)",
+    "status": "active"
+  },
+  "52": {
+    "seq_num": 52,
+    "ti": "DES UUT Communication(Clear Fault)",
+    "occurrence": 3,
+    "prev_ti": "DES DMM Measurement(5.3 Check Sync_Start@V1 OVP after  fault reset)",
+    "next_ti": "DES UUT Communication(6.5 READ STATUS_Word 0x79 P0@V1 OVP after  fault reset Reset clrear fault)",
+    "status": "active"
+  },
+  "53": {
+    "seq_num": 53,
+    "ti": "DES UUT Communication(6.5 READ STATUS_Word 0x79 P0@V1 OVP after  fault reset Reset clrear fault)",
+    "occurrence": 1,
+    "prev_ti": "DES UUT Communication(Clear Fault)",
+    "next_ti": "DES UUT Communication(6.5 READ STATUS_VOUT 0x7A P0@V1 OVP after  fault reset Reset clrear fault)",
+    "status": "active"
+  },
+  "54": {
+    "seq_num": 54,
+    "ti": "DES UUT Communication(6.5 READ STATUS_VOUT 0x7A P0@V1 OVP after  fault reset Reset clrear fault)",
+    "occurrence": 1,
+    "prev_ti": "DES UUT Communication(6.5 READ STATUS_Word 0x79 P0@V1 OVP after  fault reset Reset clrear fault)",
+    "next_ti": "DES UUT Communication(Unlock Adjustment)",
+    "status": "active"
+  },
+  "55": {
+    "seq_num": 55,
+    "ti": "DES UUT Communication(Unlock Adjustment)",
+    "occurrence": 2,
+    "prev_ti": "DES UUT Communication(6.5 READ STATUS_VOUT 0x7A P0@V1 OVP after  fault reset Reset clrear fault)",
+    "next_ti": "HDC OVP Test with I2C(3.2 12Vsb OVP Test@240Vac 10% Ld(L-L 415Vac))",
+    "status": "active"
+  },
+  "56": {
+    "seq_num": 56,
+    "ti": "HDC OVP Test with I2C(3.2 12Vsb OVP Test@240Vac 10% Ld(L-L 415Vac))",
+    "occurrence": 1,
+    "prev_ti": "DES UUT Communication(Unlock Adjustment)",
+    "next_ti": "DES UUT Communication(lock Adjustment)",
+    "status": "active"
+  },
+  "57": {
+    "seq_num": 57,
+    "ti": "DES UUT Communication(lock Adjustment)",
+    "occurrence": 2,
+    "prev_ti": "HDC OVP Test with I2C(3.2 12Vsb OVP Test@240Vac 10% Ld(L-L 415Vac))",
+    "next_ti": "DES UUT Communication(6.5 READ STATUS_Word 0xC3@12Vsb OVP)",
+    "status": "active"
+  },
+  "58": {
+    "seq_num": 58,
+    "ti": "DES UUT Communication(6.5 READ STATUS_Word 0xC3@12Vsb OVP)",
+    "occurrence": 1,
+    "prev_ti": "DES UUT Communication(lock Adjustment)",
+    "next_ti": "DES UUT Communication(6.5 READ STATUS_VOUT 0xC4@12Vsb OVP)",
+    "status": "active"
+  },
+  "59": {
+    "seq_num": 59,
+    "ti": "DES UUT Communication(6.5 READ STATUS_VOUT 0xC4@12Vsb OVP)",
+    "occurrence": 1,
+    "prev_ti": "DES UUT Communication(6.5 READ STATUS_Word 0xC3@12Vsb OVP)",
+    "next_ti": "Static Test.(3.2/5.1/5.2/5.4 Check output@12Vsb OVP )",
+    "status": "active"
+  },
+  "60": {
+    "seq_num": 60,
+    "ti": "Static Test.(3.2/5.1/5.2/5.4 Check output@12Vsb OVP )",
+    "occurrence": 1,
+    "prev_ti": "DES UUT Communication(6.5 READ STATUS_VOUT 0xC4@12Vsb OVP)",
+    "next_ti": "DES UUT Communication(PSU operation Off)",
+    "status": "active"
+  },
+  "61": {
+    "seq_num": 61,
+    "ti": "DES UUT Communication(PSU operation Off)",
+    "occurrence": 1,
+    "prev_ti": "Static Test.(3.2/5.1/5.2/5.4 Check output@12Vsb OVP )",
+    "next_ti": "Delay (ms)(Delay 100ms)",
+    "status": "active"
+  },
+  "62": {
+    "seq_num": 62,
+    "ti": "Delay (ms)(Delay 100ms)",
+    "occurrence": 1,
+    "prev_ti": "DES UUT Communication(PSU operation Off)",
+    "next_ti": "DES UUT Communication(PSU operation On)",
+    "status": "active"
+  },
+  "63": {
+    "seq_num": 63,
+    "ti": "DES UUT Communication(PSU operation On)",
+    "occurrence": 1,
+    "prev_ti": "Delay (ms)(Delay 100ms)",
+    "next_ti": "Static Test.(3.2/5.1/5.2/5.4 Check output@12Vsb OVP after operation off&on)",
+    "status": "active"
+  },
+  "64": {
+    "seq_num": 64,
+    "ti": "Static Test.(3.2/5.1/5.2/5.4 Check output@12Vsb OVP after operation off&on)",
+    "occurrence": 1,
+    "prev_ti": "DES UUT Communication(PSU operation On)",
+    "next_ti": "Static Test.(Set 167Vac 10% Ld)",
+    "status": "active"
+  },
+  "65": {
+    "seq_num": 65,
+    "ti": "Static Test.(Set 167Vac 10% Ld)",
+    "occurrence": 1,
+    "prev_ti": "Static Test.(3.2/5.1/5.2/5.4 Check output@12Vsb OVP after operation off&on)",
+    "next_ti": "DES Sensor Reading(3.4 READ_VIN@167Vac 10%Ld)",
+    "status": "active"
+  },
+  "66": {
+    "seq_num": 66,
+    "ti": "DES Sensor Reading(3.4 READ_VIN@167Vac 10%Ld)",
+    "occurrence": 1,
+    "prev_ti": "Static Test.(Set 167Vac 10% Ld)",
+    "next_ti": "Static Test.(Set 326Vac 10% Ld)",
+    "status": "active"
+  },
+  "67": {
+    "seq_num": 67,
+    "ti": "Static Test.(Set 326Vac 10% Ld)",
+    "occurrence": 1,
+    "prev_ti": "DES Sensor Reading(3.4 READ_VIN@167Vac 10%Ld)",
+    "next_ti": "DES Sensor Reading(3.4 READ_VIN@326Vac 10%Ld)",
+    "status": "active"
+  },
+  "68": {
+    "seq_num": 68,
+    "ti": "DES Sensor Reading(3.4 READ_VIN@326Vac 10%Ld)",
+    "occurrence": 1,
+    "prev_ti": "Static Test.(Set 326Vac 10% Ld)",
+    "next_ti": "DES UUT Communication(Clear Fault)",
+    "status": "active"
+  },
+  "69": {
+    "seq_num": 69,
+    "ti": "DES UUT Communication(Clear Fault)",
+    "occurrence": 4,
+    "prev_ti": "DES Sensor Reading(3.4 READ_VIN@326Vac 10%Ld)",
+    "next_ti": "Static Test.(AC Off)",
+    "status": "active"
+  },
+  "70": {
+    "seq_num": 70,
+    "ti": "Static Test.(AC Off)",
+    "occurrence": 4,
+    "prev_ti": "DES UUT Communication(Clear Fault)",
+    "next_ti": "Delay (ms)(==============Parallel Test===========)",
+    "status": "active"
+  },
+  "71": {
+    "seq_num": 71,
+    "ti": "Delay (ms)(==============Parallel Test===========)",
+    "occurrence": 1,
+    "prev_ti": "Static Test.(AC Off)",
+    "next_ti": "C61512 Setup UUT(Set AC Coupling)",
+    "status": "active"
+  },
+  "72": {
+    "seq_num": 72,
+    "ti": "C61512 Setup UUT(Set AC Coupling)",
+    "occurrence": 2,
+    "prev_ti": "Delay (ms)(==============Parallel Test===========)",
+    "next_ti": "HDC Relay setting with I2C Relay for PR4(Insert UUT2&Set UUT1&2 PSkill Low, Connect V1 remote sense to bus)",
+    "status": "active"
+  },
+  "73": {
+    "seq_num": 73,
+    "ti": "HDC Relay setting with I2C Relay for PR4(Insert UUT2&Set UUT1&2 PSkill Low, Connect V1 remote sense to bus)",
+    "occurrence": 1,
+    "prev_ti": "C61512 Setup UUT(Set AC Coupling)",
+    "next_ti": "Delay (ms)(delay2s)",
+    "status": "active"
+  },
+  "74": {
+    "seq_num": 74,
+    "ti": "Delay (ms)(delay2s)",
+    "occurrence": 1,
+    "prev_ti": "HDC Relay setting with I2C Relay for PR4(Insert UUT2&Set UUT1&2 PSkill Low, Connect V1 remote sense to bus)",
+    "next_ti": "Static Test.(Set 240Vac 100%Ld)",
+    "status": "active"
+  },
+  "75": {
+    "seq_num": 75,
+    "ti": "Static Test.(Set 240Vac 100%Ld)",
+    "occurrence": 2,
+    "prev_ti": "Delay (ms)(delay2s)",
+    "next_ti": "DES UUT Communication(6.5 READ STATUS_Word 0x79  UUT1@Parallel test)",
+    "status": "active"
+  },
+  "76": {
+    "seq_num": 76,
+    "ti": "DES UUT Communication(6.5 READ STATUS_Word 0x79  UUT1@Parallel test)",
+    "occurrence": 1,
+    "prev_ti": "Static Test.(Set 240Vac 100%Ld)",
+    "next_ti": "DES UUT Communication(6.5 READ STATUS_Word 0x79  UUT2@Parallel test)",
+    "status": "active"
+  },
+  "77": {
+    "seq_num": 77,
+    "ti": "DES UUT Communication(6.5 READ STATUS_Word 0x79  UUT2@Parallel test)",
+    "occurrence": 1,
+    "prev_ti": "DES UUT Communication(6.5 READ STATUS_Word 0x79  UUT1@Parallel test)",
+    "next_ti": "HDC Static Current Share for I2C(2.15 Current Sharing Test@100%Ld HL by internal PMBUS reading)",
+    "status": "active"
+  },
+  "78": {
+    "seq_num": 78,
+    "ti": "HDC Static Current Share for I2C(2.15 Current Sharing Test@100%Ld HL by internal PMBUS reading)",
+    "occurrence": 1,
+    "prev_ti": "DES UUT Communication(6.5 READ STATUS_Word 0x79  UUT2@Parallel test)",
+    "next_ti": "HDC Static Current Share for I2C(2.15 Current Sharing Test@50%Ld HL by internal PMBUS reading)",
+    "status": "active"
+  },
+  "79": {
+    "seq_num": 79,
+    "ti": "HDC Static Current Share for I2C(2.15 Current Sharing Test@50%Ld HL by internal PMBUS reading)",
+    "occurrence": 1,
+    "prev_ti": "HDC Static Current Share for I2C(2.15 Current Sharing Test@100%Ld HL by internal PMBUS reading)",
+    "next_ti": "HDC Static Current Share for I2C(2.15 Current Sharing Test@20%Ld HL by internal PMBUS reading)",
+    "status": "active"
+  },
+  "80": {
+    "seq_num": 80,
+    "ti": "HDC Static Current Share for I2C(2.15 Current Sharing Test@20%Ld HL by internal PMBUS reading)",
+    "occurrence": 1,
+    "prev_ti": "HDC Static Current Share for I2C(2.15 Current Sharing Test@50%Ld HL by internal PMBUS reading)",
+    "next_ti": "HDC Relay setting with I2C Relay for PR4(set V1 remove sense connected to V1)",
+    "status": "active"
+  },
+  "81": {
+    "seq_num": 81,
+    "ti": "HDC Relay setting with I2C Relay for PR4(set V1 remove sense connected to V1)",
+    "occurrence": 1,
+    "prev_ti": "HDC Static Current Share for I2C(2.15 Current Sharing Test@20%Ld HL by internal PMBUS reading)",
+    "next_ti": "Static Test.(AC off)",
+    "status": "active"
+  },
+  "82": {
+    "seq_num": 82,
+    "ti": "Static Test.(AC off)",
+    "occurrence": 5,
+    "prev_ti": "HDC Relay setting with I2C Relay for PR4(set V1 remove sense connected to V1)",
+    "next_ti": "Static Test.(Set  240Vac 100%HL)",
+    "status": "active"
+  },
+  "83": {
+    "seq_num": 83,
+    "ti": "Static Test.(Set  240Vac 100%HL)",
+    "occurrence": 1,
+    "prev_ti": "Static Test.(AC off)",
+    "next_ti": "HDC DSO Setup with I2C Relay(Setup for UUT2 Plug out)",
+    "status": "active"
+  },
+  "84": {
+    "seq_num": 84,
+    "ti": "HDC DSO Setup with I2C Relay(Setup for UUT2 Plug out)",
+    "occurrence": 1,
+    "prev_ti": "Static Test.(Set  240Vac 100%HL)",
+    "next_ti": "Delay (ms)(Delay 2s)",
+    "status": "active"
+  },
+  "85": {
+    "seq_num": 85,
+    "ti": "Delay (ms)(Delay 2s)",
+    "occurrence": 1,
+    "prev_ti": "HDC DSO Setup with I2C Relay(Setup for UUT2 Plug out)",
+    "next_ti": "HDC Relay setting with I2C Relay for PR4(Remove UUT2)",
+    "status": "active"
+  },
+  "86": {
+    "seq_num": 86,
+    "ti": "HDC Relay setting with I2C Relay for PR4(Remove UUT2)",
+    "occurrence": 2,
+    "prev_ti": "Delay (ms)(Delay 2s)",
+    "next_ti": "DES DSO single Measurement(2.11 Check Overshoot@UUT2 Plug out)",
+    "status": "active"
+  },
+  "87": {
+    "seq_num": 87,
+    "ti": "DES DSO single Measurement(2.11 Check Overshoot@UUT2 Plug out)",
+    "occurrence": 1,
+    "prev_ti": "HDC Relay setting with I2C Relay for PR4(Remove UUT2)",
+    "next_ti": "DES DSO single Measurement(2.11 Check Undershoot@UUT2 Plug out)",
+    "status": "active"
+  },
+  "88": {
+    "seq_num": 88,
+    "ti": "DES DSO single Measurement(2.11 Check Undershoot@UUT2 Plug out)",
+    "occurrence": 1,
+    "prev_ti": "DES DSO single Measurement(2.11 Check Overshoot@UUT2 Plug out)",
+    "next_ti": "HDC DSO Setup with I2C Relay(Setup for UUT2 Plug in)",
+    "status": "active"
+  },
+  "89": {
+    "seq_num": 89,
+    "ti": "HDC DSO Setup with I2C Relay(Setup for UUT2 Plug in)",
+    "occurrence": 1,
+    "prev_ti": "DES DSO single Measurement(2.11 Check Undershoot@UUT2 Plug out)",
+    "next_ti": "Delay (ms)(Delay 2s)",
+    "status": "active"
+  },
+  "90": {
+    "seq_num": 90,
+    "ti": "Delay (ms)(Delay 2s)",
+    "occurrence": 2,
+    "prev_ti": "HDC DSO Setup with I2C Relay(Setup for UUT2 Plug in)",
+    "next_ti": "HDC Relay setting with I2C Relay for PR4(Insert UUT2)",
+    "status": "active"
+  },
+  "91": {
+    "seq_num": 91,
+    "ti": "HDC Relay setting with I2C Relay for PR4(Insert UUT2)",
+    "occurrence": 1,
+    "prev_ti": "Delay (ms)(Delay 2s)",
+    "next_ti": "Delay (ms)(Delay 2s)",
+    "status": "active"
+  },
+  "92": {
+    "seq_num": 92,
+    "ti": "Delay (ms)(Delay 2s)",
+    "occurrence": 3,
+    "prev_ti": "HDC Relay setting with I2C Relay for PR4(Insert UUT2)",
+    "next_ti": "DES DSO single Measurement(2.11 Check Overshoot@UUT2 Plug In)",
+    "status": "active"
+  },
+  "93": {
+    "seq_num": 93,
+    "ti": "DES DSO single Measurement(2.11 Check Overshoot@UUT2 Plug In)",
+    "occurrence": 1,
+    "prev_ti": "Delay (ms)(Delay 2s)",
+    "next_ti": "DES DSO single Measurement(2.11 Check Undershoot@UUT2 Plug In)",
+    "status": "active"
+  },
+  "94": {
+    "seq_num": 94,
+    "ti": "DES DSO single Measurement(2.11 Check Undershoot@UUT2 Plug In)",
+    "occurrence": 1,
+    "prev_ti": "DES DSO single Measurement(2.11 Check Overshoot@UUT2 Plug In)",
+    "next_ti": "DES UUT Communication(Unlock@UUT1)",
+    "status": "active"
+  },
+  "95": {
+    "seq_num": 95,
+    "ti": "DES UUT Communication(Unlock@UUT1)",
+    "occurrence": 1,
+    "prev_ti": "DES DSO single Measurement(2.11 Check Undershoot@UUT2 Plug In)",
+    "next_ti": "DES UUT Communication(Unlock@UUT2)",
+    "status": "active"
+  },
+  "96": {
+    "seq_num": 96,
+    "ti": "DES UUT Communication(Unlock@UUT2)",
+    "occurrence": 1,
+    "prev_ti": "DES UUT Communication(Unlock@UUT1)",
+    "next_ti": "DES UUT Communication(Send Black_Box_Clear@UUT1)",
+    "status": "active"
+  },
+  "97": {
+    "seq_num": 97,
+    "ti": "DES UUT Communication(Send Black_Box_Clear@UUT1)",
+    "occurrence": 1,
+    "prev_ti": "DES UUT Communication(Unlock@UUT2)",
+    "next_ti": "DES UUT Communication(Send Black_Box_Clear@UUT2)",
+    "status": "active"
+  },
+  "98": {
+    "seq_num": 98,
+    "ti": "DES UUT Communication(Send Black_Box_Clear@UUT2)",
+    "occurrence": 1,
+    "prev_ti": "DES UUT Communication(Send Black_Box_Clear@UUT1)",
+    "next_ti": "Static Test.(AC OFF)",
+    "status": "active"
+  },
+  "99": {
+    "seq_num": 99,
+    "ti": "Static Test.(AC OFF)",
+    "occurrence": 6,
+    "prev_ti": "DES UUT Communication(Send Black_Box_Clear@UUT2)",
+    "next_ti": "HDC Relay setting with I2C Relay for PR4(Remove UUT2)",
+    "status": "active"
+  },
+  "100": {
+    "seq_num": 100,
+    "ti": "HDC Relay setting with I2C Relay for PR4(Remove UUT2)",
+    "occurrence": 3,
+    "prev_ti": "Static Test.(AC OFF)",
+    "next_ti": "Static Test.(AC OFF)",
+    "status": "active"
+  },
+  "101": {
+    "seq_num": 101,
+    "ti": "Static Test.(AC OFF)",
+    "occurrence": 7,
+    "prev_ti": "HDC Relay setting with I2C Relay for PR4(Remove UUT2)",
+    "next_ti": "HDC Relay setting with I2C Relay for PR4(Remove UUT1&UUT2)",
+    "status": "active"
+  },
+  "102": {
+    "seq_num": 102,
+    "ti": "HDC Relay setting with I2C Relay for PR4(Remove UUT1&UUT2)",
+    "occurrence": 1,
+    "prev_ti": "Static Test.(AC OFF)",
+    "next_ti": null,
+    "status": "active"
+  },
+  "103": {
+    "seq_num": 103,
+    "ti": "DES Turn On & Sequence DSO(2.7/2.8/4.1/4.8/4.9/4.10 Turn ON delay&Tpwok_on&Tinok_on&Tvsb_vout_delay@305Vac min Ld with Cap Ld��L-L 528Vac))",
+    "occurrence": 1,
+    "prev_ti": "DES Turn On & Sequence DSO(2.7/4.1/4.8/4.9/4.10 Turn ON delay&Tpwok_on&Tinok_on@231Vac 100% Ld with Cap Ld(L-L 415Vac))",
+    "next_ti": "Static Test.(AC off)",
+    "status": "removed"
+  }
+}
