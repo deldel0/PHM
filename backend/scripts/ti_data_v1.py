@@ -1,3 +1,11 @@
+"""
+這是一個獨立的 Python 脚本
+
+適配mes數據
+
+解析 TI 測試報告，並將結果輸出至 Excel, 每個表格數據 168 * 47。
+"""
+
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -405,11 +413,11 @@ if __name__ == "__main__":
                 filename=f.name,
             )
         )
-
+    script_dir = Path(__file__).resolve().parent
     out_file = (
-        target_path / "ti_sequential_export.xlsx"
+        script_dir / "ti_sequential_export.xlsx"
         if target_path.is_dir()
-        else target_path.with_name(f"{target_path.stem}_sequential_export.xlsx")
+        else script_dir / f"{target_path.stem}_sequential_export.xlsx"
     )
     write_excel(parsed_reports, out_file)
     print(f"處理完成：共 {len(parsed_reports)} 份報告，已輸出至 {out_file}")

@@ -25,10 +25,10 @@ else:
 
 FRONTEND_ROOT = Path(__file__).resolve().parents[1] / "frontend"
 DEFAULT_REPORT_ROOT = (
-    r"\\cndgnfs03.deltaww.com\dgfiles\dgfactory03\HZ_testdata"
-    r"\TEST_DATA\MP"
+    r"\\cndgnfs03.deltaww.com\dgfiles\dgfactory03\HZ_testdata\TEST_DATA\MP"
 )
 
+print(f"PHM frontend root: {FRONTEND_ROOT}")
 
 def _directory_names(path: Path) -> list[str]:
     if not path.is_dir():
@@ -148,46 +148,6 @@ class PHMRequestHandler(SimpleHTTPRequestHandler):
                 )
                 self._send_json(200, {"reports": reports})
                 return
-            if parsed_url.path == "/api/reports/sequence-duration":
-                report_root = self._data_directory(query)
-                model_name = self._query_value(query, "model_name")
-                station = self._query_value(query, "station")
-                serial_no = self._query_value(query, "serial_no")
-                sequence_value = self._query_value(query, "sequence")
-                if not re.fullmatch(r"[1-9]", sequence_value):
-                    raise ValueError("sequence must be between 1 and 9")
-                sequence = int(sequence_value)
-                reports = find_test_reports_by_model_station_and_serial(
-                    report_root, model_name, station, serial_no
-                )
-                results = []
-                for report in reports:
-                    sequence_data = parse_test_sequence_duration(
-                        Path(report["source_file"]).read_text(
-                            encoding="utf-8", errors="replace"
-                        ),
-                        sequence,
-                    )
-                    results.append(
-                        {
-                            "tested_at": report["tested_at"],
-                            "source_file": report["source_file"],
-                            "sequence": sequence,
-                            "found": sequence_data is not None,
-                            "description": (
-                                sequence_data["description"]
-                                if sequence_data is not None
-                                else None
-                            ),
-                            "duration": (
-                                sequence_data["duration"]
-                                if sequence_data is not None
-                                else None
-                            ),
-                        }
-                    )
-                self._send_json(200, {"results": results})
-                return
         except TestReportNotFoundError as error:
             self._send_json(404, {"error": str(error)})
             return
@@ -210,7 +170,6 @@ def main() -> None:
     port = int(os.environ.get("PHM_PORT", "5678"))
     server = ThreadingHTTPServer((host, port), PHMRequestHandler)
     print(f"PHM dashboard: http://{host}:{port}")
-    print(f"Report root: {os.environ.get('PHM_REPORT_ROOT', DEFAULT_REPORT_ROOT)}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

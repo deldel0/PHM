@@ -1,5 +1,6 @@
         /**
          * 5. UIController: Handles Modals, Tab Navigation, Template Downloads & Notifications
+         * 5. UIController：负责处理模态框、标签导航、模板下载和通知
          */
         const UIController = {
             switchTab(tabName) {

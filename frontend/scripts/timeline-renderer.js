@@ -1,5 +1,6 @@
         /**
          * 4. TimelineRenderer: Renders the 4-slot single-screen stem timeline & SVG cross-links
+         * 4. TimelineRenderer：渲染具有 4 个插槽的单屏主时间轴及 SVG 交叉链接
          */
         const TimelineRenderer = {
             parseTimestampMs(ts) {

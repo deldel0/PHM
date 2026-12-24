@@ -1,5 +1,6 @@
         /**
          * 3. DataParserService: Handles JSON & CSV ingestion (supports both new Matrix CSV & legacy Excel CSV)
+         * 3. DataParserService：负责处理 JSON 和 CSV 数据的导入（同时支持新的 Matrix CSV 和旧版 Excel CSV）
          */
         const DataParserService = {
             loadDataset(dataset) {
@@ -68,7 +69,7 @@
                 return slotIds.map(slotId => {
                     const initialFails = events.filter(e => e.failStation === slotId).length;
                     const falseCalls = events.filter(e => e.failStation === slotId && e.crossStation).length;
-                    // Deduct 3% per initial fail and 4% per confirmed cross-station false call
+                    // 可信度 = 100 - 初測 Fail 次數 × 3% - 交叉 Pass 誤殺次數 × 4%,,,min 55%, max 99%
                     const computedScore = Math.max(55, Math.min(99, 100 - initialFails * 3 - falseCalls * 4));
                     return {
                         id: slotId,

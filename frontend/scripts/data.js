@@ -1,5 +1,6 @@
         /**
          * 1. AppConfig: Global application state and visual constants
+         * 1. AppConfig：全局应用程序状态和视觉常量
          */
         const AppConfig = {
             currentModel: 'ECD18010040-B',

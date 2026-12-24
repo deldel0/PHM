@@ -261,9 +261,7 @@
                             系統內建解析器，可直接上傳包含 <code class="bg-white px-1 py-0.5 rounded border">測試時間, PSU序列號, 初測工位, Fail 項, 重測歷程, 最終結果, Fail維度, 備註</code> 的 CSV 檔案，系統會自動從「重測歷程」中解析出交叉工位（例如 <code>換ATS2_2_3重測Pass</code>）並繪製跨工位連線。</p>
                             <p><strong class="text-slate-900">2. 推薦優化後的動作矩陣 CSV 欄位：</strong><br>
                             <code class="bg-white px-1 py-0.5 rounded border">測試時間, PSU序列號, 初測工位, Fail測項, 原位重測, 插拔陪測, 特殊處置, 交叉工位, 關鍵解決動作, 真因歸屬, 備註</code></p>
-                            <p><strong class="text-slate-900">3. 工位可信度自動計算邏輯：</strong><br>
-                            若上傳資料未指定工位分數，前端將自動依據該工位「初測 Fail 次數」與「換工位後 Pass（誤殺）次數」動態扣分計算可信度百分比。</p>
-                            <p><strong class="text-slate-900">4. 測試報告查找：</strong><br>
+                            <p><strong class="text-slate-900">3. 測試報告查找：</strong><br>
                             在專案根目錄執行 <code>python -m phm.backend.server</code> 啟動前後端；一般報告路徑為 <code>MP\年份\月份\機種\站別</code>，Failed Data 路徑為 <code>MP\年份\月份\failed data\機種\站別</code>。預設可用環境變數 <code>PHM_REPORT_ROOT</code> 指定 <code>MP</code> 根目錄（PowerShell：<code>$env:PHM_REPORT_ROOT = 'D:\path\to\MP'</code>）。</p>
                         </div>
                     </div>

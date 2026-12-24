@@ -1,28 +1,9 @@
 import json
-import os
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 DEFAULT_REGISTRY_PATH = Path(__file__).with_name("ti_registry.json")
-DEFAULT_REPORT_ROOT = (
-    r"\\cndgnfs03.deltaww.com\dgfiles\dgfactory03\HZ_testdata"
-    r"\TEST_DATA\MP"
-)
-MODEL_NAME = "ECD18010040-B"
-
-if __package__:
-    from .test_log_parser import (
-        TestReportNotFoundError,
-        find_test_reports_by_model_station_and_serial,
-        list_report_stations,
-    )
-else:
-    from test_log_parser import (
-        TestReportNotFoundError,
-        find_test_reports_by_model_station_and_serial,
-        list_report_stations,
-    )
 
 
 def clean_val(token: str) -> str:
@@ -405,111 +386,16 @@ class ReportSession:
         return output
 
 
-def _period_directories(report_root: Path) -> List[Path]:
-    if not report_root.is_dir():
-        raise FileNotFoundError(f"Report directory not found: {report_root}")
-
-    periods = []
-    for year_dir in report_root.iterdir():
-        if not year_dir.is_dir() or not re.fullmatch(r"\d{4}", year_dir.name):
-            continue
-        for month_dir in year_dir.iterdir():
-            if month_dir.is_dir() and re.fullmatch(
-                r"(?:0?[1-9]|1[0-2])", month_dir.name
-            ):
-                periods.append(month_dir)
-    return periods
-
-
-def _list_stations(report_root: Path, model: str) -> List[str]:
-    stations: set[str] = set()
-    for period_dir in _period_directories(report_root):
-        try:
-            stations.update(list_report_stations(period_dir, model))
-        except TestReportNotFoundError:
-            continue
-    return sorted(stations)
-
-
-def _find_latest_report(
-    report_root: Path, model: str, station: str, serial_no: str
-) -> Path:
-    if not serial_no or any(char in serial_no for char in '\\/:*?"<>|'):
-        raise ValueError("請輸入有效的序列號。")
-
-    reports = []
-    for period_dir in _period_directories(report_root):
-        try:
-            reports.extend(
-                find_test_reports_by_model_station_and_serial(
-                    period_dir, model, station, serial_no
-                )
-            )
-        except TestReportNotFoundError:
-            continue
-
-    if not reports:
-        raise TestReportNotFoundError(
-            f"找不到機種 {model}、工位 {station}、序列號 {serial_no} 的報告。"
-        )
-    latest = max(
-        reports,
-        key=lambda report: (
-            report.get("tested_at") or "",
-            report.get("source_file") or "",
-        ),
-    )
-    return Path(latest["source_file"])
-
-
-def _choose_option(prompt: str, options: List[str]) -> Optional[str]:
-    while True:
-        print(prompt)
-        for index, option in enumerate(options, start=1):
-            print(f"{index}. {option}")
-        answer = input("請輸入選項編號（輸入 q 離開）: ").strip()
-        if answer.lower() == "q":
-            return None
-        if answer.isdigit() and 1 <= int(answer) <= len(options):
-            return options[int(answer) - 1]
-        print("選項無效，請重新輸入。")
-
-
-def main() -> None:
-    report_root = Path(os.environ.get("PHM_REPORT_ROOT", DEFAULT_REPORT_ROOT))
-    try:
-        print(f"固定機種：{MODEL_NAME}")
-        stations = _list_stations(report_root, MODEL_NAME)
-        if not stations:
-            raise TestReportNotFoundError(f"機種 {MODEL_NAME} 沒有可用的工位。")
-        station = _choose_option("請選擇工位：", stations)
-        if station is None:
-            return
-
-        serial_no = input("請輸入序列號（輸入 q 離開）: ").strip()
-        if serial_no.lower() == "q":
-            return
-        report_path = _find_latest_report(
-            report_root, MODEL_NAME, station, serial_no
-        )
-        print(f"使用報告：{report_path}")
-        session = ReportSession(
-            report_path=report_path,
-            registry_path=DEFAULT_REGISTRY_PATH,
-        )
-
-        while True:
-            user_input = input("請輸入 TI 序號（輸入 q 離開）: ").strip()
-            if user_input.lower() == "q":
-                break
-            if not user_input.isdigit():
-                print("請輸入數字序號，或輸入 q 離開。")
-                continue
-            res = session.query(int(user_input))
-            print(json.dumps(res, indent=2, ensure_ascii=False))
-    except (FileNotFoundError, OSError, ValueError) as error:
-        print(f"錯誤：{error}")
-
-
 if __name__ == "__main__":
-    main()
+    report_input = r"\\cndgnfs03.deltaww.com\dgfiles\dgfactory03\HZ_testdata\TEST_DATA\MP\2026\12\ECD18010040-B\ATS2_2_1\A2231108273694 2026-December-11 08-43.txt"
+    session = ReportSession(report_path=report_input, registry_path=DEFAULT_REGISTRY_PATH)
+
+    while True:
+        user_input = input("請輸入 TI 序號（輸入 q 離開）: ").strip()
+        if user_input.lower() == "q":
+            break
+        if not user_input.isdigit():
+            print("請輸入數字序號，或輸入 q 離開。")
+            continue
+        res = session.query(int(user_input))
+        print(json.dumps(res, indent=2, ensure_ascii=False))
