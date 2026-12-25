@@ -111,7 +111,7 @@
                     const crossCount = visibleEvents.filter(e => e.crossStation === slot.id).length;
 
                     const isDanger = slot.score < AppConfig.dangerThreshold;
-                    const isWarning = slot.score >= AppConfig.dangerThreshold && slot.score < 90;
+                    const isWarning = slot.score >= AppConfig.dangerThreshold && slot.score < 75;
 
                     const row = document.createElement('div');
                     // flex-1 min-h-0 ensures all 4 rows share viewport height equally without scrolling
@@ -186,7 +186,7 @@
                     const radius = 25;
                     const circumference = 2 * Math.PI * radius;
                     const offset = circumference - (slot.score / 100) * circumference;
-                    const strokeColor = isDanger ? '#e11d48' : (isWarning ? '#d97706' : '#0d9488');
+                    const strokeColor = isDanger ? '#ff9c85' : (isWarning ? '#b67d3d' : '#0d9488');
                     const scoreTextColor = isDanger ? 'text-rose-600' : (isWarning ? 'text-amber-600' : 'text-teal-700');
 
                     const rightHtml = `

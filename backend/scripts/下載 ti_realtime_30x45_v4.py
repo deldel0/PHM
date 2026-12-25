@@ -6,13 +6,12 @@
 """
 
 import re
-from datetime import datetime
-from pathlib import Path
+import os
 import json
 import time
-import os
-import sys
 from datetime import datetime
+from datetime import datetime
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 
@@ -240,120 +239,160 @@ def write_txt(reports: List[Dict[str, Any]], output_path: Path) -> None:
 
 
 
-# 只讀取來源資料夾；輸出和進度檔均儲存在本腳本所在資料夾。
+# 來源嚴格只讀；僅在腳本所在資料夾建立輸出與進度檔。
 SOURCE_DIRS = (
     r"\\cndgnfs03.deltaww.com\dgfiles\dgfactory03\HZ_testdata\TEST_DATA\MP\2026\12\ECD18010040-B\ATS2_2_1",
     r"\\cndgnfs03.deltaww.com\dgfiles\dgfactory03\HZ_testdata\TEST_DATA\MP\2026\12\FAILED DATA\ECD18010040-B\ATS2_2_1",
 )
-POLL_SECONDS = 60
+POLL_SECONDS = 10
+WINDOW_SIZE = 30
+FIELDS_PER_FILE = 45
 ROOT = Path(__file__).resolve().parent
-OUTPUT_FILE = ROOT / "ti_30_reports_export.txt"
-STATE_FILE = ROOT / "ti_30_reports_state.json"
+OUTPUT_FILE = ROOT / "ti_realtime_30x45.txt"
+STATE_FILE = ROOT / "ti_realtime_30x45_state.json"
 
 
-def list_reports():
-    """跨兩個資料夾合併排序。mtime_ns 是檔案最後修改時間。"""
-    found = []
+def scan_files():
+    """合併兩個資料夾，按檔名測試時間排序；若無時間則按修改時間。"""
+    result = []
     for folder in SOURCE_DIRS:
-        path = Path(folder)
         try:
-            entries = list(path.iterdir())
-        except OSError as exc:
-            print(f"來源無法讀取：{path} ({exc})", flush=True)
-            # 防止斷線時誤判只剩一個資料夾，暫停本輪處理。
-            return None
-        for file in entries:
-            if not file.is_file() or file.suffix.lower() != ".txt":
-                continue
-            try:
-                stat = file.stat()
-                match = re.search(r"(\d{4}-[A-Za-z]+-\d{2} \d{2}-\d{2})$", file.stem)
+            for path in Path(folder).iterdir():
+                if not path.is_file() or path.suffix.lower() != ".txt":
+                    continue
+                st = path.stat()
+                match = re.search(r"(\d{4}-[A-Za-z]+-\d{2} \d{2}-\d{2})(?:-\d{2})?$", path.stem)
                 try:
-                    stamp = datetime.strptime(match.group(1), "%Y-%B-%d %H-%M").timestamp() if match else stat.st_mtime
+                    stamp = datetime.strptime(match.group(1), "%Y-%B-%d %H-%M").timestamp() if match else st.st_mtime
                 except ValueError:
-                    stamp = stat.st_mtime
-                found.append((stamp, str(file).lower(), file, stat.st_size, stat.st_mtime_ns))
-            except OSError:
-                return None
-    return sorted(found, key=lambda item: (item[0], item[1]))
+                    stamp = st.st_mtime
+                result.append({"path": str(path), "time": stamp, "size": st.st_size,
+                               "mtime_ns": st.st_mtime_ns})
+        except OSError as exc:
+            print(f"來源無法讀取，本輪取消：{folder}，{exc}", flush=True)
+            return None
+    result.sort(key=lambda x: (x["time"], x["path"].casefold()))
+    return result
 
 
-def report_values(path):
+def key(file):
+    return file["path"].casefold()
+
+
+def extract_fields(path):
     try:
-        text = decode_text(path.read_bytes())
+        text = decode_text(Path(path).read_bytes())
         if not NEW_STEP_RE.search(text):
             return None
-        report = parse_report(text, fallback_serial=path.stem, filename=path.name)
-        values = [v for match in report["matches"] for v in match["values"]]
-        if len(values) != 43:
+        report = parse_report(text, fallback_serial=Path(path).stem, filename=Path(path).name)
+        raw = [value for match in report["matches"] for value in match["values"]]
+        if len(raw) != 43:
             return None
-        fields = [format(v, ".15g") if v is not None else " " for v in values]
+        fields = [format(v, ".15g") if v is not None else " " for v in raw]
         fields += [report.get("test_date") or " ", report.get("test_result") or "PASS"]
-        return fields if len(fields) == 45 else None
+        return fields if len(fields) == FIELDS_PER_FILE else None
     except (OSError, ValueError) as exc:
-        print(f"讀取失敗：{path} ({exc})", flush=True)
+        print(f"報告讀取失敗：{path} ({exc})", flush=True)
         return None
 
 
 def load_state():
     if not STATE_FILE.exists():
-        return {"processed": []}
+        return None
     try:
-        data = json.loads(STATE_FILE.read_text(encoding="utf-8"))
-        return data if isinstance(data.get("processed"), list) else {"processed": []}
-    except (OSError, ValueError):
-        raise RuntimeError("進度檔損壞，為避免重複輸出請先檢查 ti_30_reports_state.json")
+        state = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+        if not isinstance(state.get("known"), list) or not isinstance(state.get("history"), list):
+            raise ValueError("進度檔欄位錯誤")
+        return state
+    except (OSError, ValueError) as exc:
+        raise RuntimeError(f"進度檔無法讀取，請檢查 {STATE_FILE}: {exc}")
 
 
 def save_state(state):
-    temp = STATE_FILE.with_suffix(".json.tmp")
-    temp.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    temp = STATE_FILE.with_suffix(".tmp")
+    temp.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
     os.replace(temp, STATE_FILE)
 
 
-def key_of(item):
-    # 用來源完整路徑和檔案版本識別新檔；避免兩路徑同名互相覆蓋。
-    return f"{item[2]}|{item[3]}|{item[4]}"
+def initialize(files):
+    """首次只讀取現有資料中最後29份有效報告，不輸出任何行。"""
+    history = []
+    for file in reversed(files):
+        fields = extract_fields(file["path"])
+        if fields is not None:
+            history.append({"path": file["path"], "fields": fields, "time": file["time"]})
+            if len(history) == WINDOW_SIZE - 1:
+                break
+    history.reverse()
+    state = {"known": [key(f) for f in files], "history": history,
+             "pending": {}}
+    save_state(state)
+    print(f"首次建立基準：已有 {len(files)} 份文件，快取 {len(history)} 份有效歷史報告，不輸出。", flush=True)
+    return state
 
 
 def run_once(state):
-    items = list_reports()
-    if items is None:
-        return
-    seen = set(state["processed"])
-    for idx, item in enumerate(items):
-        key = key_of(item)
-        if key in seen:
+    files = scan_files()
+    if files is None:
+        return state
+    if state is None:
+        return initialize(files)
+
+    known = set(state["known"])
+    pending = state.setdefault("pending", {})
+    # 只處理首次基準之後出現的新檔；不因舊檔修改而重複觸發。
+    for file in files:
+        identity = key(file)
+        if identity in known:
             continue
-        # 首次掃描亦會將現有報告逐個視為新事件，從第30份開始形成窗口。
-        window = items[max(0, idx - 29):idx + 1]
-        if len(window) != 30:
-            print(f"不足30份，暫不輸出：{item[2].name}", flush=True)
-        else:
-            parsed = [report_values(entry[2]) for entry in window]
-            if all(row is not None for row in parsed):
-                line = ",".join(field for row in parsed for field in row)
-                assert len(line.split(",")) == 1350
+        signature = f"{file['size']}:{file['mtime_ns']}"
+        if pending.get(identity) != signature:
+            pending[identity] = signature
+            continue  # 至少兩輪掃描相同，避免讀到正在寫入的 TXT
+
+        fields = extract_fields(file["path"])
+        if fields is None:
+            print(f"不是45欄，丟棄、不更新窗口：{file['path']}", flush=True)
+            known.add(identity)
+            state["known"].append(identity)
+            pending.pop(identity, None)
+            save_state(state)
+            continue
+
+        # 新報告必須有29份較早的有效報告，不能使用時間較晚的資料。
+        older = [entry for entry in state["history"] if
+                 (entry["time"], entry["path"].casefold()) <
+                 (file["time"], file["path"].casefold())]
+        older = older[-(WINDOW_SIZE - 1):]
+        if len(older) == WINDOW_SIZE - 1:
+            flat = [v for entry in older for v in entry["fields"]] + fields
+            if len(flat) == WINDOW_SIZE * FIELDS_PER_FILE:
                 with OUTPUT_FILE.open("a", encoding="utf-8", newline="") as out:
-                    out.write(line + "\n")
+                    out.write(",".join(flat) + "\n")
                     out.flush()
                     os.fsync(out.fileno())
-                print(f"已新增1行（30份 × 45欄）：{item[2].name}", flush=True)
-            else:
-                print(f"窗口中有非新版/非45欄/無法讀取報告，跳過：{item[2].name}", flush=True)
-                continue  # 保留重試機會，避免文件尚未寫完就永久丟棄
-        # 記錄已處理事件，避免下次掃描重複寫入。
-        state["processed"].append(key)
-        seen.add(key)
+                print(f"新增1行 {len(flat)} 欄：{Path(file['path']).name}", flush=True)
+        else:
+            print(f"有效歷史不足29份，丟棄、不輸出：{file['path']}", flush=True)
+
+        # 新檔本身有效才更新快取；快取保留最後29份有效報告。
+        history = state["history"] + [{"path": file["path"], "fields": fields, "time": file["time"]}]
+        history.sort(key=lambda e: (e["time"], e["path"].casefold()))
+        state["history"] = history[-(WINDOW_SIZE - 1):]
+        known.add(identity)
+        state["known"].append(identity)
+        pending.pop(identity, None)
         save_state(state)
+    save_state(state)
+    return state
 
 
 if __name__ == "__main__":
     state = load_state()
-    print("監控兩個來源資料夾（只讀），Ctrl+C 停止。", flush=True)
+    print("監控啟動：僅在兩個來源新增有效 TXT 時追加一行30×45數據。Ctrl+C停止。", flush=True)
     try:
         while True:
-            run_once(state)
+            state = run_once(state)
             time.sleep(POLL_SECONDS)
     except KeyboardInterrupt:
-        print("已停止監控。")
+        print("監控已停止。")

@@ -56,6 +56,9 @@
                     <button id="btn-cancel-upload" class="px-4 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-100 cursor-pointer">
                         取消
                     </button>
+                    <button id="btn-run-model-score" class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shadow-xs cursor-pointer">
+                        執行 ATS2-2-1 模型
+                    </button>
                     <button id="btn-apply-upload" class="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-xs cursor-pointer">
                         解析並更新儀表板
                     </button>

@@ -8,7 +8,7 @@
             currentStation: 'ATS2-2',
             activeTab: 'timeline',
             highlightedIncidentId: null,
-            dangerThreshold: 80,
+            dangerThreshold: 50,
             // Staggered vertical stem heights (px) so adjacent nodes on a single screen never overlap
             stemPattern: [
                 { dir: 'up', height: 26 },
@@ -39,5 +39,6 @@
         // Active runtime state store
         let AppState = {
             slots: [],
-            events: []
+            events: [],
+            modelScores: {}
         };

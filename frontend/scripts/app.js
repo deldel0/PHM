@@ -190,6 +190,23 @@
                 }
             });
 
+            document.getElementById('btn-run-model-score').addEventListener('click', async () => {
+                try {
+                    const rawText = pasteInput.value.trim();
+                    const payload = await DataParserService.loadModelScore(
+                        'ATS2-2-1',
+                        rawText || null
+                    );
+                    TimelineRenderer.renderAll();
+                    uploadModal.classList.add('hidden');
+                    UIController.showToast(
+                        `ATS2-2-1 模型分數：${payload.health_pct}% (${payload.status})`
+                    );
+                } catch (err) {
+                    UIController.showToast(`模型執行失敗：${err.message}`);
+                }
+            });
+
             document.getElementById('btn-reset-default').addEventListener('click', () => {
                 DataParserService.loadDataset(MockInitialData);
                 TimelineRenderer.renderAll();
@@ -271,6 +288,14 @@
                 ReportSearchController.init();
                 DataParserService.loadDataset(MockInitialData);
                 TimelineRenderer.renderAll();
+                DataParserService.loadModelScore('ATS2-2-1')
+                    .then(payload => {
+                        TimelineRenderer.renderAll();
+                        UIController.showToast(`ATS2-2-1 模型分數：${payload.health_pct}% (${payload.status})`);
+                    })
+                    .catch(error => {
+                        UIController.showToast(`模型分數載入失敗：${error.message}`);
+                    });
             } catch (error) {
                 console.error('Failed to initialize the dashboard.', error);
                 showDashboardError('儀表板初始化失敗', error);

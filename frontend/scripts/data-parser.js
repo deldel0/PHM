@@ -36,7 +36,7 @@
                 if (Array.isArray(dataset.slots) && dataset.slots.length === 4) {
                     AppState.slots = dataset.slots.map(s => ({
                         id: s.id,
-                        score: Number(s.score),
+                        score: AppState.modelScores[s.id] ?? Number(s.score),
                         maintenance: Boolean(s.maintenance)
                     }));
                 } else {
@@ -73,10 +73,39 @@
                     const computedScore = Math.max(55, Math.min(99, 100 - initialFails * 3 - falseCalls * 4));
                     return {
                         id: slotId,
-                        score: computedScore,
+                        score: AppState.modelScores[slotId] ?? computedScore,
                         maintenance: false
                     };
                 });
+            },
+
+            applyModelScore(scorePayload) {
+                if (!scorePayload || typeof scorePayload.health_pct !== 'number') {
+                    throw new Error('後端模型回傳格式無效');
+                }
+                const slotId = String(scorePayload.slot || '').trim();
+                if (!slotId) {
+                    throw new Error('後端模型未回傳工位');
+                }
+                AppState.modelScores[slotId] = Math.max(0, Math.min(100, Number(scorePayload.health_pct)));
+                const slot = AppState.slots.find(item => item.id === slotId);
+                if (slot) {
+                    slot.score = AppState.modelScores[slotId];
+                }
+            },
+
+            async loadModelScore(station = 'ATS2-2-1', rawText = null) {
+                const response = await fetch(rawText ? '/api/model/score' : `/api/model/score?station=${encodeURIComponent(station)}`, {
+                    method: rawText ? 'POST' : 'GET',
+                    headers: rawText ? { 'Content-Type': 'application/json' } : undefined,
+                    body: rawText ? JSON.stringify({ station, raw_text: rawText }) : undefined
+                });
+                const payload = await response.json();
+                if (!response.ok) {
+                    throw new Error(payload.error || `HTTP ${response.status}`);
+                }
+                this.applyModelScore(payload);
+                return payload;
             },
 
             parseRawInput(rawText) {
