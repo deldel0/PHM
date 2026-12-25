@@ -12,6 +12,7 @@ EXPECTED_TOTAL_VALUES = 1350
 GROUP_SIZE = 45
 NUM_GROUPS = 30
 BACKEND_DIR = Path(__file__).resolve().parent
+REALTIME_INPUT_FILE = BACKEND_DIR / "scripts" / "ti_realtime_30x45.txt"
 
 
 def generate_1350_column_names(n_params: int = 45, n_blocks: int = 30) -> list[str]:
@@ -155,9 +156,42 @@ def score_preprocessed_1350_row(
     }
 
 
-if __name__ == "__main__":
-    df_clean_1350 = preprocess_auto_extracted_row(
-        str(BACKEND_DIR / "new_4_1.txt")
+def score_latest_realtime_row(
+    input_path: str | Path = REALTIME_INPUT_FILE,
+    healthy_threshold_pct: float = 75.0,
+) -> dict:
+    input_path = Path(input_path)
+    with input_path.open("rb") as stream:
+        stream.seek(0, 2)
+        position = stream.tell()
+        trailing_data = b""
+        latest_line = ""
+        while position > 0:
+            chunk_size = min(8192, position)
+            position -= chunk_size
+            stream.seek(position)
+            trailing_data = stream.read(chunk_size) + trailing_data
+            lines = trailing_data.splitlines()
+            for line in reversed(lines[1:]):
+                if line.strip():
+                    latest_line = line.decode("utf-8").strip()
+                    break
+            if latest_line:
+                break
+            if position == 0 and lines and lines[0].strip():
+                latest_line = lines[0].decode("utf-8").strip()
+                break
+            trailing_data = lines[0] if lines else trailing_data
+
+    if not latest_line:
+        raise ValueError(f"No extracted data rows found in {input_path}.")
+
+    preprocessed = preprocess_auto_extracted_row(latest_line)
+    return score_preprocessed_1350_row(
+        preprocessed, healthy_threshold_pct=healthy_threshold_pct
     )
-    res = score_preprocessed_1350_row(df_clean_1350)
+
+
+if __name__ == "__main__":
+    res = score_latest_realtime_row()
     print(res["health_pct"])

@@ -40,5 +40,6 @@
         let AppState = {
             slots: [],
             events: [],
-            modelScores: {}
+            modelScores: {},
+            realtimeModelScores: {}
         };

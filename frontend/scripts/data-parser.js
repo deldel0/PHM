@@ -34,11 +34,18 @@
 
                 // Use explicit slot scores if provided by backend, otherwise auto-calculate from events
                 if (Array.isArray(dataset.slots) && dataset.slots.length === 4) {
-                    AppState.slots = dataset.slots.map(s => ({
-                        id: s.id,
-                        score: AppState.modelScores[s.id] ?? Number(s.score),
-                        maintenance: Boolean(s.maintenance)
-                    }));
+                    AppState.slots = dataset.slots.map(s => {
+                        const realtimeScore = AppState.realtimeModelScores[
+                            `${AppConfig.currentModel}:${s.id}`
+                        ];
+                        return {
+                            id: s.id,
+                            score: realtimeScore
+                                ? realtimeScore.score
+                                : AppState.modelScores[s.id] ?? Number(s.score),
+                            maintenance: Boolean(s.maintenance)
+                        };
+                    });
                 } else {
                     AppState.slots = this.deriveSlotsFromEvents(AppConfig.currentStation, AppState.events);
                 }
@@ -71,9 +78,14 @@
                     const falseCalls = events.filter(e => e.failStation === slotId && e.crossStation).length;
                     // 可信度 = 100 - 初測 Fail 次數 × 3% - 交叉 Pass 誤殺次數 × 4%,,,min 55%, max 99%
                     const computedScore = Math.max(55, Math.min(99, 100 - initialFails * 3 - falseCalls * 4));
+                    const realtimeScore = AppState.realtimeModelScores[
+                        `${AppConfig.currentModel}:${slotId}`
+                    ];
                     return {
                         id: slotId,
-                        score: AppState.modelScores[slotId] ?? computedScore,
+                        score: realtimeScore
+                            ? realtimeScore.score
+                            : AppState.modelScores[slotId] ?? computedScore,
                         maintenance: false
                     };
                 });
@@ -90,7 +102,12 @@
                 AppState.modelScores[slotId] = Math.max(0, Math.min(100, Number(scorePayload.health_pct)));
                 const slot = AppState.slots.find(item => item.id === slotId);
                 if (slot) {
-                    slot.score = AppState.modelScores[slotId];
+                    const realtimeScore = AppState.realtimeModelScores[
+                        `${AppConfig.currentModel}:${slotId}`
+                    ];
+                    slot.score = realtimeScore
+                        ? realtimeScore.score
+                        : AppState.modelScores[slotId];
                 }
             },
 
@@ -106,6 +123,60 @@
                 }
                 this.applyModelScore(payload);
                 return payload;
+            },
+
+            applyRealtimeModelScore(scorePayload) {
+                if (!scorePayload || typeof scorePayload.health_pct !== 'number') {
+                    throw new Error('即時模型分數格式無效');
+                }
+                const model = String(scorePayload.model || '').trim();
+                const slotId = String(scorePayload.slot || '').trim();
+                const scoreId = String(scorePayload.score_id || '').trim();
+                if (!model || !slotId || !scoreId) {
+                    throw new Error('即時模型分數缺少機種、工位或識別碼');
+                }
+
+                const scoreKey = `${model}:${slotId}`;
+                const previousScore = AppState.realtimeModelScores[scoreKey];
+                if (previousScore && previousScore.scoreId === scoreId) {
+                    return false;
+                }
+
+                const score = Math.max(0, Math.min(100, scorePayload.health_pct));
+                AppState.realtimeModelScores[scoreKey] = { score, scoreId };
+                if (AppConfig.currentModel === model) {
+                    const slot = AppState.slots.find(item => item.id === slotId);
+                    if (slot) {
+                        slot.score = score;
+                    }
+                }
+                return true;
+            },
+
+            subscribeRealtimeModelScores(onScore, onError) {
+                const source = new EventSource('/api/model/realtime-score/events');
+                source.addEventListener('score', event => {
+                    try {
+                        const payload = JSON.parse(event.data);
+                        if (this.applyRealtimeModelScore(payload)) {
+                            onScore(payload);
+                        }
+                    } catch (error) {
+                        onError(error);
+                    }
+                });
+                source.addEventListener('score-error', event => {
+                    try {
+                        const payload = JSON.parse(event.data);
+                        onError(new Error(payload.error || '即時模型串流發生錯誤'));
+                    } catch (error) {
+                        onError(error);
+                    }
+                });
+                source.onerror = () => {
+                    onError(new Error('即時模型串流中斷，瀏覽器將自動重新連線'));
+                };
+                return source;
             },
 
             parseRawInput(rawText) {

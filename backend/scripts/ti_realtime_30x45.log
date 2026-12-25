@@ -1,0 +1,49 @@
+監控啟動：僅在兩個來源新增有效 TXT 時追加一行30×45數據。Ctrl+C停止。
+來源無法讀取，本輪取消：\\cndgnfs03.deltaww.com\dgfiles\dgfactory03\HZ_testdata\TEST_DATA\MP\2026\12\ECD18010040-B\ATS2_2_1，[WinError 1326] 使用者名稱或密碼不正確。: '\\\\cndgnfs03.deltaww.com\\dgfiles\\dgfactory03\\HZ_testdata\\TEST_DATA\\MP\\2026\\12\\ECD18010040-B\\ATS2_2_1'
+來源無法讀取，本輪取消：\\cndgnfs03.deltaww.com\dgfiles\dgfactory03\HZ_testdata\TEST_DATA\MP\2026\12\ECD18010040-B\ATS2_2_1，[WinError 1326] 使用者名稱或密碼不正確。: '\\\\cndgnfs03.deltaww.com\\dgfiles\\dgfactory03\\HZ_testdata\\TEST_DATA\\MP\\2026\\12\\ECD18010040-B\\ATS2_2_1'
+來源無法讀取，本輪取消：\\cndgnfs03.deltaww.com\dgfiles\dgfactory03\HZ_testdata\TEST_DATA\MP\2026\12\ECD18010040-B\ATS2_2_1，[WinError 1326] 使用者名稱或密碼不正確。: '\\\\cndgnfs03.deltaww.com\\dgfiles\\dgfactory03\\HZ_testdata\\TEST_DATA\\MP\\2026\\12\\ECD18010040-B\\ATS2_2_1'
+監控啟動：僅在兩個來源新增有效 TXT 時追加一行30×45數據。Ctrl+C停止。
+即時模型分數已更新：ECD18010040-B / ATS2-2-1 69.71% (ISSUE)
+TXT和Excel各新增1行 1350 欄：A2231122039771 2026-December-25 14-33.txt
+即時模型分數已更新：ECD18010040-B / ATS2-2-1 69.93% (ISSUE)
+TXT和Excel各新增1行 1350 欄：A2231122039542 2026-December-25 14-38.txt
+即時模型分數已更新：ECD18010040-B / ATS2-2-1 66.42% (ISSUE)
+TXT和Excel各新增1行 1350 欄：A2231122039574 2026-December-25 14-42.txt
+Traceback (most recent call last):
+  File "D:\Desktop\code\phm\backend\scripts\ti_realtime_30x45_txt_excel_headers_v7.py", line 518, in <module>
+    state = run_once(state)
+  File "D:\Desktop\code\phm\backend\scripts\ti_realtime_30x45_txt_excel_headers_v7.py", line 508, in run_once
+    save_state(state)
+    ~~~~~~~~~~^^^^^^^
+  File "D:\Desktop\code\phm\backend\scripts\ti_realtime_30x45_txt_excel_headers_v7.py", line 347, in save_state
+    os.replace(temp, STATE_FILE)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] 存取被拒。: 'D:\\Desktop\\code\\phm\\backend\\scripts\\ti_realtime_30x45_state.tmp' -> 'D:\\Desktop\\code\\phm\\backend\\scripts\\ti_realtime_30x45_state.json'
+監控啟動：僅在兩個來源新增有效 TXT 時追加一行30×45數據。Ctrl+C停止。
+即時模型分數已更新：ECD18010040-B / ATS2-2-1 66.42% (ISSUE)
+TXT和Excel各新增1行 1350 欄：A2231122039574 2026-December-25 14-42.txt
+即時模型分數已更新：ECD18010040-B / ATS2-2-1 61.68% (ISSUE)
+TXT和Excel各新增1行 1350 欄：A2231122039510 2026-December-25 14-46.txt
+即時模型分數已更新：ECD18010040-B / ATS2-2-1 61.48% (ISSUE)
+TXT和Excel各新增1行 1350 欄：A2231122039506 2026-December-25 14-50.txt
+即時模型分數已更新：ECD18010040-B / ATS2-2-1 65.51% (ISSUE)
+TXT和Excel各新增1行 1350 欄：A2231108271145 2026-December-25 14-57.txt
+即時模型分數已更新：ECD18010040-B / ATS2-2-1 63.25% (ISSUE)
+TXT和Excel各新增1行 1350 欄：A2231122039508 2026-December-25 15-00.txt
+即時模型分數已更新：ECD18010040-B / ATS2-2-1 61.41% (ISSUE)
+TXT和Excel各新增1行 1350 欄：A2231122039475 2026-December-25 16-01.txt
+即時模型分數已更新：ECD18010040-B / ATS2-2-1 66.79% (ISSUE)
+TXT和Excel各新增1行 1350 欄：A2231122039474 2026-December-25 16-04.txt
+監控啟動：僅在兩個來源新增有效 TXT 時追加一行30×45數據。Ctrl+C停止。
+監控啟動：僅在兩個來源新增有效 TXT 時追加一行30×45數據。Ctrl+C停止。
+監控啟動：僅在兩個來源新增有效 TXT 時追加一行30×45數據。Ctrl+C停止。
+監控啟動：僅在兩個來源新增有效 TXT 時追加一行30×45數據。Ctrl+C停止。
+即時模型分數已更新：ECD18010040-B / ATS2-2-1 61.93% (ISSUE)
+TXT和Excel各新增1行 1350 欄：A2231122039462 2026-December-25 16-30.txt
+即時模型分數已更新：ECD18010040-B / ATS2-2-1 63.52% (ISSUE)
+TXT和Excel各新增1行 1350 欄：A2231122039661 2026-December-25 16-33.txt
+監控啟動：僅在兩個來源新增有效 TXT 時追加一行30×45數據。Ctrl+C停止。
+即時模型分數已更新：ECD18010040-B / ATS2-2-1 66.41% (ISSUE)
+TXT和Excel各新增1行 1350 欄：A2231108276704 2026-December-25 16-37.txt
+即時模型分數已更新：ECD18010040-B / ATS2-2-1 64.31% (ISSUE)
+TXT和Excel各新增1行 1350 欄：A2231108271095 2026-December-25 16-41.txt

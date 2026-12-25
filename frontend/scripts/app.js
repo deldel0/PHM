@@ -273,6 +273,29 @@
             }
         }
 
+        function startRealtimeModelScoreStream() {
+            let lastError = '';
+            DataParserService.subscribeRealtimeModelScores(payload => {
+                lastError = '';
+                const stationGroup = payload.station.split(/[-_]/).slice(0, 2).join('-');
+                if (
+                    payload.model === AppConfig.currentModel &&
+                    stationGroup === AppConfig.currentStation
+                ) {
+                    TimelineRenderer.renderAll();
+                    UIController.showToast(
+                        `${payload.model} / ${payload.station} 即時可信度：${payload.health_pct}% (${payload.status})`
+                    );
+                }
+            }, error => {
+                console.error('Realtime model score stream error.', error);
+                if (lastError !== error.message) {
+                    UIController.showToast(`即時模型分數載入失敗：${error.message}`);
+                    lastError = error.message;
+                }
+            });
+        }
+
         // Application Bootstrap
         function showDashboardError(message, error) {
             const loadError = document.getElementById('load-error');
@@ -288,14 +311,7 @@
                 ReportSearchController.init();
                 DataParserService.loadDataset(MockInitialData);
                 TimelineRenderer.renderAll();
-                DataParserService.loadModelScore('ATS2-2-1')
-                    .then(payload => {
-                        TimelineRenderer.renderAll();
-                        UIController.showToast(`ATS2-2-1 模型分數：${payload.health_pct}% (${payload.status})`);
-                    })
-                    .catch(error => {
-                        UIController.showToast(`模型分數載入失敗：${error.message}`);
-                    });
+                startRealtimeModelScoreStream();
             } catch (error) {
                 console.error('Failed to initialize the dashboard.', error);
                 showDashboardError('儀表板初始化失敗', error);

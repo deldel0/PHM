@@ -1,6 +1,7 @@
 import re
 import os
 import json
+import sys
 import time
 from datetime import datetime
 from openpyxl import Workbook
@@ -244,8 +245,44 @@ WINDOW_SIZE = 30
 FIELDS_PER_FILE = 45
 ROOT = Path(__file__).resolve().parent
 OUTPUT_FILE = ROOT / "ti_realtime_30x45.txt"
+REALTIME_SCORE_FILE = ROOT / "ti_realtime_30x45_score.json"
 EXCEL_FILE = ROOT / "ti_realtime_30x45.xlsx"
 STATE_FILE = ROOT / "ti_realtime_30x45_state.json"
+
+
+def publish_model_score(source_path):
+    try:
+        backend_dir = Path(__file__).resolve().parents[1]
+        if str(backend_dir) not in sys.path:
+            sys.path.insert(0, str(backend_dir))
+        from logreg_code_fromtxt import score_latest_realtime_row
+
+        source_dir = Path(source_path).parent
+        model = source_dir.parent.name
+        station = source_dir.name.replace("_", "-")
+        result = score_latest_realtime_row(OUTPUT_FILE)
+        payload = {
+            "score_id": f"{OUTPUT_FILE.stat().st_size}:{time.time_ns()}",
+            "model": model,
+            "station": station,
+            "slot": source_dir.name,
+            "health_pct": result["health_pct"],
+            "status": result["status"],
+            "scored_at": datetime.now().astimezone().isoformat(),
+        }
+        temporary_file = REALTIME_SCORE_FILE.with_suffix(".tmp")
+        temporary_file.write_text(
+            json.dumps(payload, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        os.replace(temporary_file, REALTIME_SCORE_FILE)
+        print(
+            f"即時模型分數已更新：{model} / {station} "
+            f"{payload['health_pct']}% ({payload['status']})",
+            flush=True,
+        )
+    except (ImportError, OSError, ValueError, KeyError, TypeError) as exc:
+        print(f"即時模型評分失敗，TXT 已輸出但分數未更新：{exc}", flush=True)
 
 
 def scan_files():
@@ -455,6 +492,7 @@ def run_once(state):
                     out.write(",".join(flat) + "\n")
                     out.flush()
                     os.fsync(out.fileno())
+                publish_model_score(file["path"])
                 sync_excel_from_txt()
                 print(f"TXT和Excel各新增1行 {len(flat)} 欄：{Path(file['path']).name}", flush=True)
         else:

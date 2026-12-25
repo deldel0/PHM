@@ -5,6 +5,8 @@ import threading
 import unittest
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+from unittest.mock import patch
+from unittest.mock import patch
 from urllib.request import urlopen
 
 from backend.server import PHMRequestHandler
@@ -110,6 +112,62 @@ class ReportServerTests(unittest.TestCase):
                 "2026-12-09T13:00:00",
             ],
         )
+
+    def test_reads_latest_realtime_model_score(self) -> None:
+        score_file = Path(self.temp_dir.name) / "latest-score.json"
+        score_file.write_text(
+            json.dumps({
+                "score_id": "1352",
+                "model": "ECD18010040-B",
+                "station": "ATS2-2-1",
+                "slot": "ATS2_2_1",
+                "health_pct": 96.5,
+                "status": "HEALTHY",
+            }),
+            encoding="utf-8",
+        )
+        with patch("backend.server.REALTIME_SCORE_FILE", score_file):
+            payload = self._get_json("/api/model/realtime-score")
+
+        self.assertEqual(payload["model"], "ECD18010040-B")
+        self.assertEqual(payload["slot"], "ATS2_2_1")
+        self.assertEqual(payload["health_pct"], 96.5)
+
+    def test_realtime_score_stream_sends_latest_score_once(self) -> None:
+        score_file = Path(self.temp_dir.name) / "latest-score.json"
+        score_file.write_text(
+            json.dumps({"score_id": "new-1", "health_pct": 96.5}),
+            encoding="utf-8",
+        )
+        url = f"http://127.0.0.1:{self.server.server_port}/api/model/realtime-score/events"
+        with patch("backend.server.REALTIME_SCORE_FILE", score_file):
+            with urlopen(url, timeout=5) as response:
+                event = response.readline().decode("utf-8").strip()
+                data = response.readline().decode("utf-8").strip()
+                years = self._get_json("/api/reports/years")
+
+        self.assertEqual(event, "event: score")
+        self.assertIn('"score_id": "new-1"', data)
+        self.assertEqual(years["years"], ["2026"])
+
+    def test_model_score_without_input_path_uses_realtime_txt(self) -> None:
+        realtime_input = Path(self.temp_dir.name) / "ti_realtime_30x45.txt"
+        realtime_input.write_text("row one\nlatest row\n", encoding="utf-8")
+        scorer = lambda path: {
+            "health_pct": 91.25,
+            "status": "HEALTHY",
+        }
+        with (
+            patch("backend.server.REALTIME_INPUT_FILE", realtime_input),
+            patch(
+                "backend.server._load_latest_realtime_model_scoring",
+                return_value=scorer,
+            ),
+        ):
+            payload = self._get_json("/api/model/score?station=ATS2-2-1")
+
+        self.assertEqual(payload["health_pct"], 91.25)
+        self.assertEqual(payload["slot"], "ATS2_2_1")
 
 
 if __name__ == "__main__":

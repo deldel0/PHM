@@ -1,6 +1,9 @@
 import json
 import os
 import re
+import subprocess
+import sys
+import time
 from functools import lru_cache
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -26,6 +29,13 @@ else:
 
 FRONTEND_ROOT = Path(__file__).resolve().parents[1] / "frontend"
 BACKEND_ROOT = Path(__file__).resolve().parent
+REALTIME_SCORE_FILE = BACKEND_ROOT / "scripts" / "ti_realtime_30x45_score.json"
+REALTIME_INPUT_FILE = BACKEND_ROOT / "scripts" / "ti_realtime_30x45.txt"
+REALTIME_EXTRACTOR_SCRIPT = (
+    BACKEND_ROOT / "scripts" / "ti_realtime_30x45_txt_excel_headers_v7.py"
+)
+REALTIME_EXTRACTOR_LOG = BACKEND_ROOT / "scripts" / "ti_realtime_30x45.log"
+_realtime_extractor_process: subprocess.Popen | None = None
 DEFAULT_REPORT_ROOT = (
     r"\\cndgnfs03.deltaww.com\dgfiles\dgfactory03\HZ_testdata\TEST_DATA\MP"
 )
@@ -48,6 +58,15 @@ def _load_model_scoring():
     return preprocess_auto_extracted_row, score_preprocessed_1350_row
 
 
+@lru_cache(maxsize=1)
+def _load_latest_realtime_model_scoring():
+    if __package__:
+        from .logreg_code_fromtxt import score_latest_realtime_row
+    else:
+        from logreg_code_fromtxt import score_latest_realtime_row
+    return score_latest_realtime_row
+
+
 def _normalize_station_slot(station: str) -> str:
     station = station.strip()
     match = re.fullmatch(r"([A-Za-z0-9]+)[-_]([0-9]+)[-_]([0-9]+)", station)
@@ -66,9 +85,60 @@ def _directory_names(path: Path) -> list[str]:
         )
 
 
+def _start_realtime_extractor() -> None:
+    global _realtime_extractor_process
+    if os.environ.get("PHM_START_REALTIME_EXTRACTOR", "1").strip() == "0":
+        print("即時擷取器自動啟動已停用。", flush=True)
+        return
+    if (
+        _realtime_extractor_process is not None
+        and _realtime_extractor_process.poll() is None
+    ):
+        return
+
+    try:
+        with REALTIME_EXTRACTOR_LOG.open("a", encoding="utf-8") as log:
+            _realtime_extractor_process = subprocess.Popen(
+                [sys.executable, str(REALTIME_EXTRACTOR_SCRIPT)],
+                cwd=str(REALTIME_EXTRACTOR_SCRIPT.parent),
+                stdin=subprocess.DEVNULL,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+    except OSError as error:
+        _realtime_extractor_process = None
+        print(f"無法啟動即時擷取器：{error}", flush=True)
+        return
+
+    print(
+        "即時擷取器已啟動，"
+        f"PID={_realtime_extractor_process.pid}，日誌：{REALTIME_EXTRACTOR_LOG}",
+        flush=True,
+    )
+
+
+def _stop_realtime_extractor() -> None:
+    process = _realtime_extractor_process
+    if process is None or process.poll() is not None:
+        return
+    process.terminate()
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
+
+
 class PHMRequestHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(FRONTEND_ROOT), **kwargs)
+
+    def handle(self) -> None:
+        try:
+            super().handle()
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            return
 
     @property
     def report_root(self) -> str:
@@ -92,6 +162,72 @@ class PHMRequestHandler(SimpleHTTPRequestHandler):
             "slot": _normalize_station_slot(station),
             **result,
         }
+
+    def _stream_realtime_scores(self) -> None:
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache, no-transform")
+        self.send_header("Connection", "keep-alive")
+        self.send_header("X-Accel-Buffering", "no")
+        self.end_headers()
+
+        last_signature = None
+        last_heartbeat = time.monotonic()
+        extractor_error_sent = False
+        try:
+            while True:
+                signature = last_signature
+                try:
+                    if REALTIME_SCORE_FILE.is_file():
+                        stat = REALTIME_SCORE_FILE.stat()
+                        signature = (stat.st_mtime_ns, stat.st_size)
+                        if signature != last_signature:
+                            payload = json.loads(
+                                REALTIME_SCORE_FILE.read_text(encoding="utf-8")
+                            )
+                            if not isinstance(payload, dict):
+                                raise ValueError("Realtime score must be a JSON object")
+                            message = (
+                                "event: score\n"
+                                f"data: {json.dumps(payload, ensure_ascii=False)}\n\n"
+                            )
+                            self.wfile.write(message.encode("utf-8"))
+                            self.wfile.flush()
+                            last_signature = signature
+                    if (
+                        _realtime_extractor_process is not None
+                        and _realtime_extractor_process.poll() is not None
+                        and not extractor_error_sent
+                    ):
+                        message = json.dumps(
+                            {
+                                "error": (
+                                    "即時擷取器已停止，請檢查 "
+                                    f"{REALTIME_EXTRACTOR_LOG}"
+                                )
+                            },
+                            ensure_ascii=False,
+                        )
+                        self.wfile.write(
+                            f"event: score-error\ndata: {message}\n\n".encode("utf-8")
+                        )
+                        self.wfile.flush()
+                        extractor_error_sent = True
+                    now = time.monotonic()
+                    if now - last_heartbeat >= 15:
+                        self.wfile.write(b": keep-alive\n\n")
+                        self.wfile.flush()
+                        last_heartbeat = now
+                except (OSError, ValueError) as error:
+                    message = json.dumps({"error": str(error)}, ensure_ascii=False)
+                    self.wfile.write(
+                        f"event: score-error\ndata: {message}\n\n".encode("utf-8")
+                    )
+                    self.wfile.flush()
+                    last_signature = signature
+                time.sleep(0.5)
+        except OSError:
+            return
 
     def _query_value(self, query: dict[str, list[str]], name: str) -> str:
         values = query.get(name, [])
@@ -142,6 +278,29 @@ class PHMRequestHandler(SimpleHTTPRequestHandler):
         parsed_url = urlsplit(self.path)
         query = parse_qs(parsed_url.query, keep_blank_values=True)
         try:
+            if parsed_url.path == "/api/model/realtime-score/events":
+                self._stream_realtime_scores()
+                return
+            if parsed_url.path == "/api/model/realtime-score":
+                if not REALTIME_SCORE_FILE.is_file():
+                    self.send_response(204)
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    return
+                try:
+                    payload = json.loads(
+                        REALTIME_SCORE_FILE.read_text(encoding="utf-8")
+                    )
+                    if not isinstance(payload, dict):
+                        raise ValueError("Realtime score must be a JSON object")
+                except (OSError, ValueError) as error:
+                    self._send_json(
+                        500,
+                        {"error": f"Could not read realtime model score: {error}"},
+                    )
+                    return
+                self._send_json(200, payload)
+                return
             if parsed_url.path == "/api/model/score":
                 station = query.get("station", ["ATS2-2-1"])[0].strip() or "ATS2-2-1"
                 input_path = query.get("input_path", [None])[0]
@@ -149,11 +308,22 @@ class PHMRequestHandler(SimpleHTTPRequestHandler):
                     requested = (BACKEND_ROOT / input_path).resolve()
                     if requested.parent != BACKEND_ROOT.resolve():
                         raise ValueError("input_path must reference a file in the backend directory")
+                    if not requested.is_file():
+                        raise FileNotFoundError(f"Model input file not found: {requested}")
+                    payload = self._score_model(str(requested), station)
                 else:
-                    requested = BACKEND_ROOT / "new_4_1.txt"
-                if not requested.is_file():
-                    raise FileNotFoundError(f"Model input file not found: {requested}")
-                payload = self._score_model(str(requested), station)
+                    if not REALTIME_INPUT_FILE.is_file():
+                        self._send_json(
+                            404,
+                            {"error": "No realtime extracted data file is available yet"},
+                        )
+                        return
+                    result = _load_latest_realtime_model_scoring()(REALTIME_INPUT_FILE)
+                    payload = {
+                        "station": station,
+                        "slot": _normalize_station_slot(station),
+                        **result,
+                    }
                 self._send_json(200, payload)
                 return
             if parsed_url.path == "/api/reports/years":
@@ -261,12 +431,14 @@ def main() -> None:
     port = int(os.environ.get("PHM_PORT", "5678"))
     server = ThreadingHTTPServer((host, port), PHMRequestHandler)
     print(f"PHM dashboard: http://{host}:{port}")
+    _start_realtime_extractor()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
         server.server_close()
+        _stop_realtime_extractor()
 
 
 if __name__ == "__main__":
